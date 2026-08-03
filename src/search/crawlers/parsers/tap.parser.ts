@@ -56,14 +56,17 @@ function parseOneWay(inner: any): ParsedFlight[] {
       const flightCode = segs.map((s: any) => `TP${s.flightNumber}`).join(', ');
       const durationMin: number = flight.duration ?? 0;
 
-      const legs: FlightLeg[] = segs.map((s: any) => ({
-        flightCode: `TP${s.flightNumber}`,
-        cabin,
-        airline: 'TAP',
-        aircraft: s.equipment,
-        departure: { date: s.departureDate, airport: s.departureAirport },
-        arrival:   { date: s.arrivalDate,   airport: s.arrivalAirport   },
-      }));
+      const legs: FlightLeg[] | undefined =
+        segs.length > 1
+          ? segs.map((s: any) => ({
+              flightCode: `TP${s.flightNumber}`,
+              cabin,
+              airline: 'TAP',
+              aircraft: s.equipment,
+              departure: { date: s.departureDate, airport: s.departureAirport },
+              arrival:   { date: s.arrivalDate,   airport: s.arrivalAirport   },
+            }))
+          : undefined;
 
       flights.push({
         uid,
@@ -89,7 +92,7 @@ function parseOneWay(inner: any): ParsedFlight[] {
         miles:    totalMiles,
         price:    tax,
         currency,
-        legs,
+        ...(legs ? { legs } : {}),
       });
     }
   }
