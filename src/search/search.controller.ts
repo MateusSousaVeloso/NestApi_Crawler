@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, HttpCode, HttpStatus, Post, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
 import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
@@ -35,6 +35,9 @@ export class SearchController {
     provider: CrawlerProvider,
     dto: Record<string, unknown>,
   ) {
+    if (dto.origin === dto.destination) {
+      throw new BadRequestException('Origem e destino não podem ser iguais.');
+    }
     return this.userSearches.create({
       userId: req.user.id,
       provider,
