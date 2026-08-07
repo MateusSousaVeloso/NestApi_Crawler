@@ -7,7 +7,7 @@ export const QUEUE_JOBS = 'jobs_queue';
 export const QUEUE_RESULTS = 'results_queue';
 
 const DLX_EXCHANGE = 'jobs_dlx';
-const QUEUE_JOBS_DLQ = 'jobs_dlq';
+export const QUEUE_JOBS_DLQ = 'jobs_dlq';
 const JOB_DELIVERY_LIMIT = 3;
 
 // priority_queue/jobs_queue precisam ser quorum para suportar x-delivery-limit
@@ -32,7 +32,7 @@ async function assertTopology(channel: any) {
 export type RabbitMessageHandler = (
   payload: any,
   raw: ConsumeMessage,
-) => Promise<'ack' | 'nack'>;
+) => Promise<'ack' | 'nack' | 'nack-requeue'>;
 
 @Injectable()
 export class RabbitMQService implements OnModuleInit, OnModuleDestroy {
@@ -79,7 +79,7 @@ export class RabbitMQService implements OnModuleInit, OnModuleDestroy {
           try {
             const decision = await handler(payload, msg);
             if (decision === 'ack') channel.ack(msg);
-            else channel.nack(msg, false, false);
+            else channel.nack(msg, false, decision === 'nack-requeue');
           } catch (err) {
             this.logger.error(`Handler de ${queue} falhou: ${(err as Error).message}`);
             channel.nack(msg, false, false);
