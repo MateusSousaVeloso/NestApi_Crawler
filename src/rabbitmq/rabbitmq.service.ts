@@ -6,12 +6,33 @@ export const QUEUE_PRIORITY = 'priority_queue';
 export const QUEUE_JOBS = 'jobs_queue';
 export const QUEUE_RESULTS = 'results_queue';
 
-const QUEUES = [QUEUE_PRIORITY, QUEUE_JOBS, QUEUE_RESULTS];
+const DLX_EXCHANGE = 'jobs_dlx';
+export const QUEUE_JOBS_DLQ = 'jobs_dlq';
+const JOB_DELIVERY_LIMIT = 3;
+
+// priority_queue/jobs_queue precisam ser quorum para suportar x-delivery-limit
+// (contagem nativa de redeliveries) + DLX, garantindo que um job nunca fique
+// re-tentando para sempre nem seja descartado silenciosamente.
+const JOB_QUEUE_ARGS = {
+  'x-queue-type': 'quorum',
+  'x-delivery-limit': JOB_DELIVERY_LIMIT,
+  'x-dead-letter-exchange': DLX_EXCHANGE,
+};
+
+async function assertTopology(channel: any) {
+  await channel.assertExchange(DLX_EXCHANGE, 'fanout', { durable: true });
+  await channel.assertQueue(QUEUE_JOBS_DLQ, { durable: true });
+  await channel.bindQueue(QUEUE_JOBS_DLQ, DLX_EXCHANGE, '');
+
+  await channel.assertQueue(QUEUE_PRIORITY, { durable: true, arguments: JOB_QUEUE_ARGS });
+  await channel.assertQueue(QUEUE_JOBS, { durable: true, arguments: JOB_QUEUE_ARGS });
+  await channel.assertQueue(QUEUE_RESULTS, { durable: true });
+}
 
 export type RabbitMessageHandler = (
   payload: any,
   raw: ConsumeMessage,
-) => Promise<'ack' | 'nack'>;
+) => Promise<'ack' | 'nack' | 'nack-requeue'>;
 
 @Injectable()
 export class RabbitMQService implements OnModuleInit, OnModuleDestroy {
@@ -29,11 +50,7 @@ export class RabbitMQService implements OnModuleInit, OnModuleDestroy {
 
     this.publishChannel = this.connection.createChannel({
       json: true,
-      setup: async (channel: any) => {
-        for (const q of QUEUES) {
-          await channel.assertQueue(q, { durable: true });
-        }
-      },
+      setup: assertTopology,
     });
 
     await this.publishChannel.waitForConnect();
@@ -47,7 +64,7 @@ export class RabbitMQService implements OnModuleInit, OnModuleDestroy {
   consume(queue: string, handler: RabbitMessageHandler): ChannelWrapper {
     return this.connection.createChannel({
       setup: async (channel: any) => {
-        await channel.assertQueue(queue, { durable: true });
+        await assertTopology(channel);
         await channel.prefetch(10);
         await channel.consume(queue, async (msg: ConsumeMessage | null) => {
           if (!msg) return;
@@ -62,7 +79,7 @@ export class RabbitMQService implements OnModuleInit, OnModuleDestroy {
           try {
             const decision = await handler(payload, msg);
             if (decision === 'ack') channel.ack(msg);
-            else channel.nack(msg, false, false);
+            else channel.nack(msg, false, decision === 'nack-requeue');
           } catch (err) {
             this.logger.error(`Handler de ${queue} falhou: ${(err as Error).message}`);
             channel.nack(msg, false, false);
