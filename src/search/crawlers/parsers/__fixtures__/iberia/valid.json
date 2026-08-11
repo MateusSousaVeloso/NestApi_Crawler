@@ -1,0 +1,27 @@
+{
+  "originDestinations": [
+    {
+      "slices": [
+        {
+          "sliceId": "slice-1",
+          "duration": 600,
+          "stopsNumber": 0,
+          "segments": [
+            {
+              "flight": {
+                "marketingCarrier": { "code": "IB", "name": "Iberia" },
+                "marketingFlightNumber": "6830",
+                "aircraft": { "description": "A350" }
+              },
+              "departureDateTime": "2026-09-10T10:00:00",
+              "arrivalDateTime": "2026-09-10T20:00:00",
+              "departure": { "airport": { "code": "MAD" }, "city": { "description": "Madrid" } },
+              "arrival": { "airport": { "code": "GRU" }, "city": { "description": "Sao Paulo" } },
+              "offers": [{ "bookingClass": "J", "remainingSeats": 3 }]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

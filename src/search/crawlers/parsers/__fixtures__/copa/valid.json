@@ -1,0 +1,24 @@
+{
+  "currency": { "code": "USD" },
+  "solutions": [
+    {
+      "numberOfLayovers": 0,
+      "journeyTime": "PT8H30M",
+      "flights": [
+        {
+          "marketingCarrier": { "airlineCode": "CM", "flightNumber": "203", "airlineName": "Copa Airlines" },
+          "operatingCarrier": { "airlineCode": "CM", "flightNumber": "203", "airlineName": "Copa Airlines" },
+          "departure": { "airportCode": "PTY", "airportName": "Panama City", "flightDate": "2026-09-10", "flightTime": "10:00" },
+          "arrival": { "airportCode": "GRU", "airportName": "Sao Paulo", "flightDate": "2026-09-10", "flightTime": "18:30" }
+        }
+      ],
+      "offers": [
+        {
+          "id": "offer-1",
+          "pricePerAdult": { "miles": 45000, "taxes": 80 },
+          "fareFamily": { "code": "BUSINESS", "name": "Business" }
+        }
+      ]
+    }
+  ]
+}

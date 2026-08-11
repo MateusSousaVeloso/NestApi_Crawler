@@ -1,0 +1,24 @@
+{
+  "flightOffers": [
+    {
+      "origin": { "iataCode": "DOH" },
+      "destination": { "iataCode": "GRU" },
+      "duration": 36000,
+      "numberOfStops": 0,
+      "segments": [
+        {
+          "departure": { "dateTime": "2026-09-10T10:00:00", "origin": { "iataCode": "DOH" } },
+          "arrival": { "dateTime": "2026-09-10T20:00:00", "destination": { "iataCode": "GRU" } },
+          "flightNumber": "QR773"
+        }
+      ],
+      "fareOffers": [
+        {
+          "price": { "currencyCode": "AVIOS", "base": 85000 },
+          "availableSeats": 2,
+          "cabinType": "BUSINESS"
+        }
+      ]
+    }
+  ]
+}

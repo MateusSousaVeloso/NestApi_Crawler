@@ -1,0 +1,34 @@
+{
+  "currency": "EUR",
+  "airlines": { "AY": { "name": "Finnair" } },
+  "outbounds": {
+    "out-1": {
+      "departure": { "dateTime": "2026-09-10T10:00:00", "locationCode": "HEL" },
+      "arrival": { "dateTime": "2026-09-10T20:00:00", "locationCode": "GRU" },
+      "duration": { "hours": 14, "minutes": 30 },
+      "stops": 0,
+      "itinerary": [
+        {
+          "type": "FLIGHT",
+          "flightNumber": "AY991",
+          "operatingAirline": { "code": "AY", "name": "Finnair" },
+          "departure": { "dateTime": "2026-09-10T10:00:00", "locationCode": "HEL" },
+          "arrival": { "dateTime": "2026-09-10T20:00:00", "locationCode": "GRU" }
+        }
+      ],
+      "operatingAirlineCodes": ["AY"],
+      "uniqueAirlineNames": ["Finnair"],
+      "quotas": { "JBIZ": 4 }
+    }
+  },
+  "offers": [
+    {
+      "offerId": "offer-1",
+      "outboundId": "out-1",
+      "outboundFareFamily": "JBIZ",
+      "outboundFareInformation": [{ "cabinClass": "BUSINESS" }],
+      "outboundPointsPrice": "70000",
+      "outboundPrice": "150"
+    }
+  ]
+}
