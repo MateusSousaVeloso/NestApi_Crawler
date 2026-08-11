@@ -1,3 +1,12 @@
+import { UserSearchResultStatus } from '../../prisma/generated/client';
+
+export interface PersistedResultEntry {
+  date: string;
+  status: UserSearchResultStatus;
+  resultId?: string;
+  errorMessage?: string;
+}
+
 export interface FlightLeg {
   flightCode: string;
   cabin: string;
