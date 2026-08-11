@@ -1,6 +1,6 @@
 import { Type } from '@nestjs/common';
 import { CrawlerProvider } from './provider';
-import { ParsedFlight } from '../search.interfaces';
+import { ParseResult } from './parsers/parse-result';
 import { AASearchDto, AirEuropaSearchDto, AzulSearchDto, CopaSearchDto, FinnairSearchDto, IberiaSearchDto, QatarSearchDto, SmilesSearchDto, TapSearchDto } from '../search.dto';
 import { parseSmilesResponse } from './parsers/smiles.parser';
 import { parseAzulResponse } from './parsers/azul.parser';
@@ -15,7 +15,7 @@ import { parseCopaResponse } from './parsers/copa.parser';
 export interface ProviderConfig {
   label: string;
   dto: Type<object>;
-  parse: (rawData: unknown) => ParsedFlight[];
+  parse: (rawData: unknown) => ParseResult;
 }
 
 export const PROVIDER_REGISTRY: Record<CrawlerProvider, ProviderConfig> = {
