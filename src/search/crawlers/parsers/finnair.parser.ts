@@ -1,4 +1,5 @@
 import { ParsedFlight, FlightLeg } from '../../search.interfaces';
+import { ParseResult } from './parse-result';
 
 const CABIN_MAP: Record<string, string> = {
   ECONOMY: 'ECONOMIC',
@@ -88,8 +89,10 @@ function buildLegs(
   }));
 }
 
-export function parseFinnairResponse(data: any): ParsedFlight[] {
-  if (!data?.offers || !data?.outbounds) return [];
+export function parseFinnairResponse(data: any): ParseResult {
+  if (!Array.isArray(data?.offers) || !data?.outbounds || typeof data.outbounds !== 'object') {
+    return { status: 'PARSE_ERROR', reason: 'campos offers/outbounds ausentes ou inválidos' };
+  }
 
   const airlines: Record<string, { name?: string }> = data.airlines || {};
   const outbounds: Record<string, FinnairOutbound> = data.outbounds || {};
@@ -140,9 +143,10 @@ export function parseFinnairResponse(data: any): ParsedFlight[] {
       flights.push(flight);
     }
   } catch (e: any) {
-    console.error(`Erro ao parsear resposta Finnair: ${e.message}`);
-    return [];
+    return { status: 'PARSE_ERROR', reason: e.message };
   }
 
-  return flights;
+  if (flights.length === 0) return { status: 'NO_AVAILABILITY' };
+
+  return { status: 'OK', flights };
 }

@@ -1,4 +1,5 @@
 import { ParsedFlight, FlightLeg } from '../../search.interfaces';
+import { ParseResult } from './parse-result';
 
 function getAvailability(data: any): any {
   return data?.data?.pageDefinitionConfig?.pageData?.business?.Availability;
@@ -15,9 +16,11 @@ function toIso(dateStr: string): string {
   return Number.isNaN(d.getTime()) ? dateStr : d.toISOString();
 }
 
-export function parseAirEuropaResponse(data: any): ParsedFlight[] {
+export function parseAirEuropaResponse(data: any): ParseResult {
   const avail = getAvailability(data);
-  if (!avail?.recommendationList || !avail?.proposedBounds?.length) return [];
+  if (!Array.isArray(avail?.recommendationList) || !Array.isArray(avail?.proposedBounds)) {
+    return { status: 'PARSE_ERROR', reason: 'campos recommendationList/proposedBounds ausentes ou inválidos' };
+  }
 
   const fareFamilyNames: Record<string, string> = {};
   for (const ff of avail.fareFamilyList || []) {
@@ -84,9 +87,10 @@ export function parseAirEuropaResponse(data: any): ParsedFlight[] {
       flights.push(flight);
     }
   } catch (e: any) {
-    console.error(`Erro ao parsear resposta Air Europa: ${e.message}`);
-    return [];
+    return { status: 'PARSE_ERROR', reason: e.message };
   }
 
-  return flights;
+  if (flights.length === 0) return { status: 'NO_AVAILABILITY' };
+
+  return { status: 'OK', flights };
 }
