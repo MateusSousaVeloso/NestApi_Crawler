@@ -2,6 +2,7 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { QUEUE_JOBS, QUEUE_PRIORITY, RabbitMQService } from '../rabbitmq/rabbitmq.service';
 import type { CrawlerProvider, ListUserSearchesDto } from './user-searches.dto';
+import type { PersistedResultEntry } from '../search/search.interfaces';
 
 interface CreateInput {
   userId: string;
@@ -68,7 +69,7 @@ export class UserSearchesService {
         errorMessage: true,
         createdAt: true,
         results: {
-          select: { resultId: true },
+          select: { status: true, resultId: true },
         },
       },
     });
@@ -86,7 +87,7 @@ export class UserSearchesService {
       where: { id, userId },
       include: {
         results: {
-          select: { resultId: true },
+          select: { status: true, resultId: true },
         },
       },
     });
@@ -111,7 +112,7 @@ export class UserSearchesService {
         status: true,
         completedAt: true,
         searchTimestamp: true,
-        results: { select: { resultId: true } },
+        results: { select: { date: true, status: true, resultId: true, errorMessage: true } },
       },
     });
     if (!userSearch) throw new NotFoundException('UserSearch não encontrada.');
@@ -119,14 +120,25 @@ export class UserSearchesService {
     const cutoff = userSearch.completedAt ?? userSearch.searchTimestamp;
 
     const resolved = await Promise.all(
-      userSearch.results.map((r) => this.resolveResultAt(r.resultId, cutoff)),
+      userSearch.results.map(async (r) => {
+        if (r.status === 'ok' && r.resultId) {
+          const data = await this.resolveResultAt(r.resultId, cutoff);
+          if (!data) {
+            // resultId órfão (ex: FlightSearchResult removido por cascade) —
+            // não descarta silenciosamente, vira erro genérico rastreável.
+            return { date: r.date, status: 'parse_error' as const, errorMessage: 'Resultado indisponível.' };
+          }
+          return { date: r.date, status: 'ok' as const, ...data };
+        }
+        return { date: r.date, status: r.status, errorMessage: r.errorMessage };
+      }),
     );
 
     return {
       userSearchId: userSearch.id,
       status: userSearch.status,
       completedAt: userSearch.completedAt,
-      results: resolved.filter((r) => r !== null),
+      results: resolved,
     };
   }
 
@@ -225,7 +237,7 @@ export class UserSearchesService {
     return res;
   }
 
-  async markDone(id: string, resultIds: string[], completedAt: Date) {
+  async markDone(id: string, entries: PersistedResultEntry[], completedAt: Date) {
     return this.prisma.$transaction(async (tx) => {
       const res = await tx.userSearch.updateMany({
         where: { id, status: { in: ['pending', 'doing'] } },
@@ -235,9 +247,15 @@ export class UserSearchesService {
         this.logger.warn(`markDone ignorado para ${id} (status atual já final)`);
         return res;
       }
-      if (resultIds.length > 0) {
+      if (entries.length > 0) {
         await tx.userSearchResult.createMany({
-          data: resultIds.map((resultId) => ({ userSearchId: id, resultId })),
+          data: entries.map((e) => ({
+            userSearchId: id,
+            date: e.date,
+            status: e.status,
+            resultId: e.resultId ?? null,
+            errorMessage: e.errorMessage ?? null,
+          })),
           skipDuplicates: true,
         });
       }
