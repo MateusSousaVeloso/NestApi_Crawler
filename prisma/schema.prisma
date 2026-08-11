@@ -53,14 +53,17 @@ model UserSearch {
 }
 
 model UserSearchResult {
-  id           String             @id @default(dbgenerated("gen_random_uuid()"))
+  id           String                  @id @default(dbgenerated("gen_random_uuid()"))
   userSearchId String
-  userSearch   UserSearch         @relation(fields: [userSearchId], references: [id], onDelete: Cascade)
-  resultId     String
-  result       FlightSearchResult @relation(fields: [resultId], references: [id], onDelete: Cascade)
-  createdAt    DateTime           @default(now()) @db.Timestamptz(6)
+  userSearch   UserSearch              @relation(fields: [userSearchId], references: [id], onDelete: Cascade)
+  date         String                  @db.VarChar(10)
+  status       UserSearchResultStatus
+  resultId     String?
+  result       FlightSearchResult?     @relation(fields: [resultId], references: [id], onDelete: Cascade)
+  errorMessage String?
+  createdAt    DateTime                @default(now()) @db.Timestamptz(6)
 
-  @@unique([userSearchId, resultId])
+  @@unique([userSearchId, date])
   @@index([userSearchId])
   @@index([resultId])
   @@map("user_search_results")
@@ -71,6 +74,13 @@ enum UserSearchStatus {
   doing
   done
   error
+}
+
+enum UserSearchResultStatus {
+  ok
+  no_availability
+  parse_error
+  parse_missing
 }
 
 model milhas_message {
