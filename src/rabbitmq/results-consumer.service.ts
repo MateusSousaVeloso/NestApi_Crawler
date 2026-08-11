@@ -5,6 +5,7 @@ import { FlightHistoryService } from '../flight-history/flight-history.service';
 import { PrismaService } from '../database/prisma.service';
 import { isCrawlerProvider } from '../search/crawlers/provider';
 import { PROVIDER_REGISTRY } from '../search/crawlers/provider.registry';
+import { PersistedResultEntry } from '../search/search.interfaces';
 
 type ResultEvent =
   | { event: 'started'; userSearchId: string; startedAt: string }
@@ -72,51 +73,79 @@ export class ResultsConsumerService implements OnModuleInit {
     }
 
     const params = search.params as { origin: string; destination: string };
-    const resultIds = await this.persistResults(
+    const entries = await this.persistResults(
+      payload.userSearchId,
       payload.provider,
       params.origin,
       params.destination,
       payload.data ?? {},
     );
 
-    await this.userSearches.markDone(payload.userSearchId, resultIds, completedAt);
+    await this.userSearches.markDone(payload.userSearchId, entries, completedAt);
   }
 
   private async persistResults(
+    userSearchId: string,
     provider: string,
     origin: string,
     destination: string,
     raw: Record<string, any>,
-  ): Promise<string[]> {
+  ): Promise<PersistedResultEntry[]> {
     if (!isCrawlerProvider(provider)) {
       this.logger.warn(`Provider desconhecido: ${provider}`);
       return [];
     }
     const { label: providerLabel, parse } = PROVIDER_REGISTRY[provider];
-    const resultIds: string[] = [];
+    const entries: PersistedResultEntry[] = [];
 
     for (const [date, rawData] of Object.entries(raw)) {
       if (!rawData || typeof rawData !== 'object' || 'error' in rawData) continue;
 
-      const flights = parse(rawData);
-      if (flights.length === 0) continue;
+      const parsed = parse(rawData);
 
+      if (parsed.status === 'PARSE_ERROR' || parsed.status === 'PARSE_MISSING') {
+        // errorMessage guarda o motivo técnico real — o front nunca exibe
+        // esse campo (decide o que mostrar só pelo `status`), então não há
+        // vazamento; fica disponível pra quem for investigar via banco/API.
+        const shape = JSON.stringify(Object.keys(rawData ?? {}));
+        this.logger.error(
+          `Parse ${parsed.status} — provider=${providerLabel} date=${date} userSearchId=${userSearchId} ` +
+          `reason=${parsed.reason} shape=${shape}`,
+        );
+        entries.push({
+          date,
+          status: parsed.status === 'PARSE_ERROR' ? 'parse_error' : 'parse_missing',
+          errorMessage: `${parsed.reason} (shape: ${shape})`,
+        });
+        continue;
+      }
+
+      if (parsed.status === 'NO_AVAILABILITY') {
+        entries.push({ date, status: 'no_availability' });
+        continue;
+      }
+
+      // parsed.status === 'OK'
       try {
         const saved = await this.flightHistory.saveSearchResults(
           origin,
           destination,
           date,
           providerLabel,
-          flights,
+          parsed.flights,
         );
-        if (saved) resultIds.push(saved.id);
+        if (saved) {
+          entries.push({ date, status: 'ok', resultId: saved.id });
+        } else {
+          entries.push({ date, status: 'no_availability' });
+        }
       } catch (err) {
-        this.logger.error(
-          `Erro ao persistir histórico ${providerLabel} ${date}: ${(err as Error).message}`,
-        );
+        const reason = (err as Error).message;
+        this.logger.error(`Erro ao persistir histórico ${providerLabel} ${date}: ${reason}`);
+        entries.push({ date, status: 'parse_error', errorMessage: reason });
       }
     }
 
-    return resultIds;
+    return entries;
   }
 }

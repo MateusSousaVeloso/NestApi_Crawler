@@ -1,4 +1,5 @@
 import { ParsedFlight, FlightLeg } from '../../search.interfaces';
+import { ParseResult } from './parse-result';
 
 const CABIN_MAP: Record<string, string> = {
   ECONOMY: 'ECONOMIC',
@@ -96,12 +97,15 @@ function buildFlight(ctx: OfferContext, cabin: string, uid: string): ParsedFligh
   return flight;
 }
 
-function parseAwardResponse(data: any): ParsedFlight[] {
-  if (!data?.flightOffers) return [];
+function parseAwardResponse(data: any): ParseResult {
+  if (!Array.isArray(data?.flightOffers)) {
+    return { status: 'PARSE_ERROR', reason: 'campo flightOffers ausente ou inválido' };
+  }
+
   const flights: ParsedFlight[] = [];
 
   try {
-    for (const offer of data.flightOffers || []) {
+    for (const offer of data.flightOffers) {
       const ctx = extractOfferContext(offer);
       if (!ctx) continue;
 
@@ -122,13 +126,14 @@ function parseAwardResponse(data: any): ParsedFlight[] {
       }
     }
   } catch (e: any) {
-    console.error(`Erro ao parsear resposta Award Qatar: ${e.message}`);
-    return [];
+    return { status: 'PARSE_ERROR', reason: e.message };
   }
 
-  return flights;
+  if (flights.length === 0) return { status: 'NO_AVAILABILITY' };
+
+  return { status: 'OK', flights };
 }
 
-export function parseQatarResponse(awardData: any): ParsedFlight[] {
+export function parseQatarResponse(awardData: any): ParseResult {
   return parseAwardResponse(awardData);
 }

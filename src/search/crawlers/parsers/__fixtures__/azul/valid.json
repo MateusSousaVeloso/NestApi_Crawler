@@ -1,0 +1,34 @@
+{
+  "data": {
+    "trips": [
+      {
+        "journeys": [
+          {
+            "status": { "available": true },
+            "identifier": {
+              "carrierCode": "AD",
+              "flightNumber": "4050",
+              "std": "2026-09-10T10:00:00",
+              "sta": "2026-09-10T13:00:00",
+              "duration": { "hours": 3, "minutes": 0 },
+              "departureStation": "GRU",
+              "arrivalStation": "REC"
+            },
+            "segments": [
+              {
+                "identifier": { "carrierCode": "AD", "flightNumber": "4050", "operatedBy": "AD" },
+                "legs": [{ "legInfo": { "remainingSeats": 5 } }]
+              }
+            ],
+            "fares": [
+              {
+                "available": true,
+                "paxPoints": [{ "levels": [{ "points": { "discountedAmount": 18000 } }] }]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 import { ParsedFlight, FlightLeg } from '../../search.interfaces';
+import { ParseResult } from './parse-result';
 
 interface ExtractedFields {
   uid: string;
@@ -98,12 +99,15 @@ function extractJourneyFields(journey: any): ExtractedFields {
   return { uid, std, sta, depAirport, arrAirport, durHours, durMinutes, stops, flightCode, availableSeats, legs, airline };
 }
 
-function parseMilesResponse(data: any): { flight: ParsedFlight; uid: string }[] {
-  const result: { flight: ParsedFlight; uid: string }[] = [];
-  if (!data) return result;
+function parseMilesResponse(data: any): ParseResult {
+  if (!Array.isArray(data?.data?.trips)) {
+    return { status: 'PARSE_ERROR', reason: 'campo data.trips ausente ou inválido' };
+  }
+
+  const flights: ParsedFlight[] = [];
 
   try {
-    for (const trip of data.data?.trips || []) {
+    for (const trip of data.data.trips) {
       for (const journey of trip.journeys || []) {
         if (!(journey.status?.available ?? true)) continue;
         const availableFares = (journey.fares || []).filter((f: any) => f.available ?? true);
@@ -137,16 +141,18 @@ function parseMilesResponse(data: any): { flight: ParsedFlight; uid: string }[] 
           currency: 'BRL',
         };
         if (fields.legs) flight.legs = fields.legs;
-        result.push({ flight, uid: fields.uid });
+        flights.push(flight);
       }
     }
   } catch (e: any) {
-    console.error(`Erro ao parsear resposta Azul (milhas): ${e.message}`);
+    return { status: 'PARSE_ERROR', reason: e.message };
   }
-  return result;
+
+  if (flights.length === 0) return { status: 'NO_AVAILABILITY' };
+
+  return { status: 'OK', flights };
 }
 
-export function parseAzulResponse(milesData: any): ParsedFlight[] {
-  const milesResults = parseMilesResponse(milesData);
-  return milesResults.map(({ flight }) => flight);
+export function parseAzulResponse(milesData: any): ParseResult {
+  return parseMilesResponse(milesData);
 }

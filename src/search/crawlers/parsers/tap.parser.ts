@@ -1,7 +1,5 @@
-import { Logger } from '@nestjs/common';
 import { ParsedFlight, FlightLeg } from '../../search.interfaces';
-
-const logger = new Logger('TapParser');
+import { ParseResult } from './parse-result';
 
 const CABIN_MAP: Record<string, string> = {
   Y: 'economy',
@@ -188,27 +186,29 @@ function parseReturn(inner: any): ParsedFlight[] {
   return flights;
 }
 
-export function parseTapResponse(rawData: any): ParsedFlight[] {
-  if (!rawData || typeof rawData !== 'object') return [];
-
-  const inner = findInner(rawData);
-  if (!inner) return [];
-
-  try {
-    if (Array.isArray(inner.offers?.listOffers) && inner.offers.listOffers.length > 0) {
-      const result = parseOneWay(inner);
-      logger.debug(`parseOneWay → ${result.length} voo(s)`);
-      return result;
-    }
-
-    if (inner.offerMatrix?.listTab?.length) {
-      const result = parseReturn(inner);
-      logger.debug(`parseReturn → ${result.length} voo(s)`);
-      return result;
-    }
-  } catch (e: any) {
-    logger.error(`Erro ao parsear TAP: ${e.message}`);
+export function parseTapResponse(rawData: any): ParseResult {
+  if (!rawData || typeof rawData !== 'object') {
+    return { status: 'PARSE_ERROR', reason: 'payload ausente ou inválido' };
   }
 
-  return [];
+  const inner = findInner(rawData);
+  if (!inner) {
+    return { status: 'PARSE_ERROR', reason: 'listOutbound/offerMatrix.listTab/offers.listOffers não encontrados' };
+  }
+
+  try {
+    let flights: ParsedFlight[] = [];
+
+    if (Array.isArray(inner.offers?.listOffers) && inner.offers.listOffers.length > 0) {
+      flights = parseOneWay(inner);
+    } else if (inner.offerMatrix?.listTab?.length) {
+      flights = parseReturn(inner);
+    }
+
+    if (flights.length === 0) return { status: 'NO_AVAILABILITY' };
+
+    return { status: 'OK', flights };
+  } catch (e: any) {
+    return { status: 'PARSE_ERROR', reason: e.message };
+  }
 }

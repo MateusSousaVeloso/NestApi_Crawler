@@ -1,0 +1,15 @@
+{
+  "data": {
+    "pageDefinitionConfig": {
+      "pageData": {
+        "business": {
+          "Availability": {
+            "fareFamilyList": [],
+            "proposedBounds": [{ "proposedFlightsGroup": [] }],
+            "recommendationList": []
+          }
+        }
+      }
+    }
+  }
+}

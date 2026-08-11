@@ -1,4 +1,5 @@
 import { ParsedFlight, FlightLeg } from '../../search.interfaces';
+import { ParseResult } from './parse-result';
 
 interface CopaCarrier {
   flightNumber?: string;
@@ -80,8 +81,10 @@ function buildLegs(flights: CopaFlight[]): FlightLeg[] | undefined {
   }));
 }
 
-export function parseCopaResponse(data: any): ParsedFlight[] {
-  if (!data?.solutions) return [];
+export function parseCopaResponse(data: any): ParseResult {
+  if (!Array.isArray(data?.solutions)) {
+    return { status: 'PARSE_ERROR', reason: 'campo solutions ausente ou inválido' };
+  }
 
   const currency: string = data.currency?.code || 'USD';
   const flightsList: ParsedFlight[] = [];
@@ -126,9 +129,10 @@ export function parseCopaResponse(data: any): ParsedFlight[] {
       }
     }
   } catch (e: any) {
-    console.error(`Erro ao parsear resposta Copa Airlines: ${e.message}`);
-    return [];
+    return { status: 'PARSE_ERROR', reason: e.message };
   }
 
-  return flightsList;
+  if (flightsList.length === 0) return { status: 'NO_AVAILABILITY' };
+
+  return { status: 'OK', flights: flightsList };
 }

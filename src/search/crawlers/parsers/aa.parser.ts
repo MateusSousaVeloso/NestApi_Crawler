@@ -1,4 +1,5 @@
 import { ParsedFlight, FlightLeg } from '../../search.interfaces';
+import { ParseResult } from './parse-result';
 
 const CABIN_MAP: Record<string, string> = {
   COACH: 'ECONOMIC',
@@ -62,8 +63,10 @@ function buildLegs(segments: AASegment[]): FlightLeg[] | undefined {
   }));
 }
 
-export function parseAAResponse(data: any): ParsedFlight[] {
-  if (!data?.slices) return [];
+export function parseAAResponse(data: any): ParseResult {
+  if (!Array.isArray(data?.slices)) {
+    return { status: 'PARSE_ERROR', reason: 'campo slices ausente ou inválido' };
+  }
 
   const flights: ParsedFlight[] = [];
 
@@ -112,9 +115,10 @@ export function parseAAResponse(data: any): ParsedFlight[] {
       }
     }
   } catch (e: any) {
-    console.error(`Erro ao parsear resposta American Airlines: ${e.message}`);
-    return [];
+    return { status: 'PARSE_ERROR', reason: e.message };
   }
 
-  return flights;
+  if (flights.length === 0) return { status: 'NO_AVAILABILITY' };
+
+  return { status: 'OK', flights };
 }

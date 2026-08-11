@@ -1,13 +1,16 @@
 import { ParsedFlight, FlightLeg } from '../../search.interfaces';
+import { ParseResult } from './parse-result';
 
-export function parseIberiaResponse(data: any): ParsedFlight[] {
-  if (!data || typeof data !== 'object') return [];
+export function parseIberiaResponse(data: any): ParseResult {
+  if (!Array.isArray(data?.originDestinations)) {
+    return { status: 'PARSE_ERROR', reason: 'campo originDestinations ausente ou inválido' };
+  }
 
   const flights: ParsedFlight[] = [];
   const seen = new Set<string>();
 
   try {
-    for (const od of data.originDestinations || []) {
+    for (const od of data.originDestinations) {
       for (const slice of od.slices || []) {
         const uid = `IB-${slice.sliceId}`;
         if (seen.has(uid)) continue;
@@ -70,8 +73,10 @@ export function parseIberiaResponse(data: any): ParsedFlight[] {
       }
     }
   } catch (e: any) {
-    console.error(`[IberiaParser] Erro: ${e.message}`);
+    return { status: 'PARSE_ERROR', reason: e.message };
   }
 
-  return flights;
+  if (flights.length === 0) return { status: 'NO_AVAILABILITY' };
+
+  return { status: 'OK', flights };
 }

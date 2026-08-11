@@ -1,0 +1,44 @@
+{
+  "data": {
+    "pageDefinitionConfig": {
+      "pageData": {
+        "business": {
+          "Availability": {
+            "fareFamilyList": [{ "ffCode": "FLEX", "ffName": "Flex" }],
+            "proposedBounds": [
+              {
+                "proposedFlightsGroup": [
+                  {
+                    "proposedBoundId": "bound-1",
+                    "segments": [
+                      {
+                        "airline": { "code": "UX", "name": "Air Europa" },
+                        "flightNumber": "045",
+                        "beginDate": "2026-09-10T22:00:00",
+                        "endDate": "2026-09-11T07:00:00",
+                        "beginLocation": { "locationCode": "GRU", "locationName": "Sao Paulo" },
+                        "endLocation": { "locationCode": "MAD", "locationName": "Madrid" }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "recommendationList": [
+              {
+                "ffCode": "FLEX",
+                "recoId": "reco-1",
+                "bounds": [
+                  {
+                    "boundAmount": { "milesAmount": 55000 },
+                    "flightGroupList": [{ "flightId": "bound-1", "numberOfSeatsLeft": 4 }]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
