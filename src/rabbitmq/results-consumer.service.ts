@@ -64,15 +64,6 @@ export class ResultsConsumerService implements OnModuleInit {
   private async handleCompleted(payload: Extract<ResultEvent, { event: 'completed' }>) {
     const completedAt = new Date(payload.completedAt);
 
-    if (payload.status === 'error') {
-      await this.userSearches.markError(
-        payload.userSearchId,
-        payload.error ?? 'erro desconhecido',
-        completedAt,
-      );
-      return;
-    }
-
     const search = await this.prisma.userSearch.findUnique({
       where: { id: payload.userSearchId },
       select: { params: true, provider: true },
