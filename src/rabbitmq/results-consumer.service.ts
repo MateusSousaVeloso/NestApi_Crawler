@@ -17,7 +17,8 @@ type ResultEvent =
       completedAt: string;
       data?: Record<string, any> | null;
       error?: string | null;
-    };
+    }
+  | { event: 'attempt_error'; userSearchId: string; provider: string; trace: string };
 
 @Injectable()
 export class ResultsConsumerService implements OnModuleInit {
@@ -37,6 +38,8 @@ export class ResultsConsumerService implements OnModuleInit {
           await this.handleStarted(payload);
         } else if (payload.event === 'completed') {
           await this.handleCompleted(payload);
+        } else if (payload.event === 'attempt_error') {
+          await this.handleAttemptError(payload);
         }
         return 'ack';
       } catch (err) {
@@ -51,17 +54,15 @@ export class ResultsConsumerService implements OnModuleInit {
     await this.userSearches.markStarted(payload.userSearchId, new Date(payload.startedAt));
   }
 
+  private async handleAttemptError(payload: Extract<ResultEvent, { event: 'attempt_error' }>) {
+    await this.userSearches.logAttemptError(payload.userSearchId, {
+      provider: payload.provider,
+      trace: payload.trace,
+    });
+  }
+
   private async handleCompleted(payload: Extract<ResultEvent, { event: 'completed' }>) {
     const completedAt = new Date(payload.completedAt);
-
-    if (payload.status === 'error') {
-      await this.userSearches.markError(
-        payload.userSearchId,
-        payload.error ?? 'erro desconhecido',
-        completedAt,
-      );
-      return;
-    }
 
     const search = await this.prisma.userSearch.findUnique({
       where: { id: payload.userSearchId },

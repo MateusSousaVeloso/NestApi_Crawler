@@ -34,6 +34,8 @@ export class DlqConsumerService implements OnModuleInit {
           'Job excedeu o limite de tentativas e foi descartado.',
           new Date(),
         );
+  
+        await this.userSearches.logTimeoutIfNoAttemptError(payload.userSearchId);
         this.logger.warn(`UserSearch ${payload.userSearchId} marcado como error via jobs_dlq`);
         return 'ack';
       } catch (err) {

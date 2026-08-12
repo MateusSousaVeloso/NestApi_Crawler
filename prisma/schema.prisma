@@ -46,6 +46,7 @@ model UserSearch {
   createdAt       DateTime           @default(now()) @db.Timestamptz(6)
   updatedAt       DateTime           @default(now()) @updatedAt @db.Timestamptz(6)
   results         UserSearchResult[]
+  crawlerErrors   Json?              @map("crawler_errors")
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([status])
