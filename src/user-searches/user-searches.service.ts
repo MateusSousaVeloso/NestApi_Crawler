@@ -273,4 +273,29 @@ export class UserSearchesService {
     }
     return res;
   }
+
+  // logging de erros de crawler para dev debug
+  async logAttemptError(userSearchId: string, entry: { provider: string; trace: string }) {
+    const payload = JSON.stringify([{ ...entry, at: new Date().toISOString() }]);
+    await this.prisma.$executeRaw`
+      UPDATE user_searches
+      SET crawler_errors = COALESCE(crawler_errors, '[]'::jsonb) || ${payload}::jsonb
+      WHERE id = ${userSearchId}
+    `;
+  }
+  async logTimeoutIfNoAttemptError(userSearchId: string) {
+    const payload = JSON.stringify([
+      {
+        provider: null,
+        trace: 'Timeout — job travou e foi encerrado pelo supervisor sem exceção capturada.',
+        at: new Date().toISOString(),
+      },
+    ]);
+    await this.prisma.$executeRaw`
+      UPDATE user_searches
+      SET crawler_errors = COALESCE(crawler_errors, '[]'::jsonb) || ${payload}::jsonb
+      WHERE id = ${userSearchId}
+        AND (crawler_errors IS NULL OR jsonb_array_length(crawler_errors) = 0)
+    `;
+  }
 }
