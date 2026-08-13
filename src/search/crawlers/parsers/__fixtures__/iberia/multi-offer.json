@@ -1,0 +1,42 @@
+{
+  "originDestinations": [
+    {
+      "slices": [
+        {
+          "sliceId": "12",
+          "duration": 80,
+          "stopsNumber": 0,
+          "departureDateTime": "2026-09-17 11:25",
+          "arrivalDateTime": "2026-09-17 12:45",
+          "segments": [
+            {
+              "flight": {
+                "marketingCarrier": { "code": "IB", "name": "Iberia" },
+                "marketingFlightNumber": "0411",
+                "aircraft": { "description": "Airbus A321" }
+              },
+              "departureDateTime": "2026-09-17 11:25",
+              "arrivalDateTime": "2026-09-17 12:45",
+              "departure": { "airport": { "code": "MAD" }, "city": { "description": "Madrid" } },
+              "arrival": { "airport": { "code": "BCN" }, "city": { "description": "Barcelona" } },
+              "offers": [
+                {
+                  "offerId": "IB041120260917U",
+                  "bookingClass": "BUSINESS",
+                  "remainingSeats": 3,
+                  "totalPrice": { "fare": 9000, "currency": "AVIOS" }
+                },
+                {
+                  "offerId": "IB041120260917G",
+                  "bookingClass": "ECONOMY",
+                  "remainingSeats": 6,
+                  "totalPrice": { "fare": 6750, "currency": "AVIOS" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
