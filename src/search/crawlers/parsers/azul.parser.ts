@@ -35,7 +35,7 @@ function resolveCabin(fare: any): string {
   return category.toUpperCase() === 'BUSINESS' ? 'BUSINESS' : 'ECONOMIC';
 }
 
-function extractJourneyFields(journey: any, cabin: string): ExtractedFields {
+function extractJourneyFields(journey: any): ExtractedFields {
   const identifier = journey.identifier || {};
   const segments: any[] = journey.segments || [];
   const connections = identifier.connections;
@@ -86,7 +86,9 @@ function extractJourneyFields(journey: any, cabin: string): ExtractedFields {
       const segId = seg.identifier || {};
       return {
         flightCode: `${segId.carrierCode || ''}${segId.flightNumber || ''}`.trim(),
-        cabin,
+        // cabin é decidido por fare (uma mesma rota pode ter opção Economy e
+        // Business), não por segmento — preenchido depois, por fare, em parseMilesResponse.
+        cabin: '',
         airline: resolveOperatorName(segId.operatedBy || segId.carrierCode),
         aircraft: seg.equipment?.name || undefined,
         departure: {
@@ -124,46 +126,51 @@ function parseMilesResponse(data: any): ParseResult {
         const availableFares = (journey.fares || []).filter((f: any) => f.available ?? true);
         if (!availableFares.length) continue;
 
-        const fare = availableFares[0];
-        const paxPoints: any[] = fare.paxPoints || [];
-        const level = paxPoints[0]?.levels?.[0] || {};
-        const rawMiles = level.points?.discountedAmount ?? level.points?.amount;
+        const fields = extractJourneyFields(journey);
 
-        const cabin = resolveCabin(fare);
-        const fields = extractJourneyFields(journey, cabin);
+        for (const fare of availableFares) {
+          const paxPoints: any[] = fare.paxPoints || [];
+          const level = paxPoints[0]?.levels?.[0] || {};
+          const rawMiles = level.points?.discountedAmount ?? level.points?.amount;
+          const cabin = resolveCabin(fare);
+          // Quando a journey tem mais de uma fare (cabines diferentes), o
+          // uid original se repetiria — desambigua com a classe/fare key.
+          const uid =
+            availableFares.length > 1 ? `${fields.uid}-${fare.classOfService || fare.key || cabin}` : fields.uid;
 
-        const flightRef = `uid=${fields.uid}`;
-        if (!fields.uid) missingFieldIssues.push(`uid ausente (${flightRef})`);
-        if (!fields.airline) missingFieldIssues.push(`airline ausente (${flightRef})`);
-        if (!fields.depAirport) missingFieldIssues.push(`aeroporto de partida ausente (${flightRef})`);
-        if (!fields.arrAirport) missingFieldIssues.push(`aeroporto de chegada ausente (${flightRef})`);
-        if (fields.availableSeats == null) missingFieldIssues.push(`availableSeats ausente (${flightRef})`);
-        if (rawMiles == null) missingFieldIssues.push(`miles ausente (${flightRef})`);
-        if (!fields.std || !fields.sta) missingFieldIssues.push(`duration/horários ausentes (${flightRef})`);
+          const flightRef = `uid=${uid}`;
+          if (!fields.uid) missingFieldIssues.push(`uid ausente (${flightRef})`);
+          if (!fields.airline) missingFieldIssues.push(`airline ausente (${flightRef})`);
+          if (!fields.depAirport) missingFieldIssues.push(`aeroporto de partida ausente (${flightRef})`);
+          if (!fields.arrAirport) missingFieldIssues.push(`aeroporto de chegada ausente (${flightRef})`);
+          if (fields.availableSeats == null) missingFieldIssues.push(`availableSeats ausente (${flightRef})`);
+          if (rawMiles == null) missingFieldIssues.push(`miles ausente (${flightRef})`);
+          if (!fields.std || !fields.sta) missingFieldIssues.push(`duration/horários ausentes (${flightRef})`);
 
-        const flight: ParsedFlight = {
-          uid: fields.uid,
-          airline: fields.airline,
-          cabin,
-          availableSeats: fields.availableSeats,
-          stops: fields.stops,
-          departure: {
-            ...(fields.flightCode ? { flightCode: fields.flightCode } : {}),
-            date: fields.std || '',
-            airport: fields.depAirport,
-            name: '',
-          },
-          arrival: {
-            date: fields.sta || '',
-            airport: fields.arrAirport,
-            name: '',
-          },
-          duration: { hours: fields.durHours, minutes: fields.durMinutes },
-          miles: rawMiles || undefined,
-          currency: 'BRL',
-        };
-        if (fields.legs) flight.legs = fields.legs;
-        flights.push(flight);
+          const flight: ParsedFlight = {
+            uid,
+            airline: fields.airline,
+            cabin,
+            availableSeats: fields.availableSeats,
+            stops: fields.stops,
+            departure: {
+              ...(fields.flightCode ? { flightCode: fields.flightCode } : {}),
+              date: fields.std || '',
+              airport: fields.depAirport,
+              name: '',
+            },
+            arrival: {
+              date: fields.sta || '',
+              airport: fields.arrAirport,
+              name: '',
+            },
+            duration: { hours: fields.durHours, minutes: fields.durMinutes },
+            miles: rawMiles || undefined,
+            currency: 'BRL',
+          };
+          if (fields.legs) flight.legs = fields.legs.map((leg) => ({ ...leg, cabin }));
+          flights.push(flight);
+        }
       }
     }
   } catch (e: any) {
