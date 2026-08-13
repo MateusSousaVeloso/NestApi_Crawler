@@ -2,26 +2,29 @@ import { ParsedFlight, FlightLeg } from '../../search.interfaces';
 import { ParseResult } from './parse-result';
 
 const CABIN_MAP: Record<string, string> = {
-  Y: 'economy',
-  W: 'premium_economy',
-  C: 'business',
-  J: 'business',
-  F: 'first',
+  Y: 'ECONOMIC',
+  W: 'PREMIUM_ECONOMIC',
+  C: 'BUSINESS',
+  J: 'BUSINESS',
+  F: 'FIRST',
 };
 
 function findInner(data: any, depth = 0): any {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
   if (Array.isArray(data.listOutbound)) {
-    const hasOfferMatrix = !!data.offerMatrix?.listTab?.length;
     const hasOffers = Array.isArray(data.offers?.listOffers) && data.offers.listOffers.length > 0;
-    if (hasOfferMatrix || hasOffers) return data;
+    if (hasOffers) return data;
   }
   if (data.data) return findInner(data.data, depth + 1);
   return null;
 }
 
+// O crawler (tap_portugal_service.py) sempre manda tripType: "O" — a busca
+// é sempre one-way. O formato antigo de ida+volta (offerMatrix.listTab)
+// nunca é exercitado de verdade, por isso não tem parser pra ele.
+
 /** Busca one-way: usa data.offers.listOffers */
-function parseOneWay(inner: any): ParsedFlight[] {
+function parseOneWay(inner: any): { flights: ParsedFlight[]; issues: string[] } {
   const listOffers: any[] = inner.offers.listOffers;
   const listOutbound: any[] = inner.listOutbound ?? [];
   const currency: string = inner.offers.currency ?? 'BRL';
@@ -29,14 +32,22 @@ function parseOneWay(inner: any): ParsedFlight[] {
   const outMap = new Map<number, any>(listOutbound.map((f: any) => [f.idFlight, f]));
   const seen = new Set<string>();
   const flights: ParsedFlight[] = [];
+  const issues: string[] = [];
 
   for (const offer of listOffers) {
     const totalMiles: number = offer.totalPoints?.price ?? 0;
+    // Sem preço em milhas pra essa fare (só dinheiro) — filtro intencional,
+    // o app é só milhas. Não é PARSE_MISSING: se TODAS as offers caírem
+    // aqui, a data vira NO_AVAILABILITY corretamente.
     if (totalMiles === 0) continue;
 
     const cabinCode: string = offer.outCabin ?? 'Y';
-    const cabin = CABIN_MAP[cabinCode] ?? 'economy';
-    const tax: number = offer.totalPrice?.tax ?? 0;
+    const cabin = CABIN_MAP[cabinCode] ?? 'ECONOMIC';
+    // O valor "em dinheiro" exibido no site da TAP soma tax + obFee (taxa de
+    // emissão) + ccFee — só usar `tax` deixa o valor bem menor que o real
+    // (confirmado: 68.61 + 129.09 = 197.70, bate com o site).
+    const totalPriceObj = offer.totalPrice ?? {};
+    const tax: number = (totalPriceObj.tax ?? 0) + (totalPriceObj.obFee ?? 0) + (totalPriceObj.ccFee ?? 0);
 
     for (const group of (offer.groupFlights ?? [])) {
       const flight = outMap.get(group.idOutBound);
@@ -53,6 +64,13 @@ function parseOneWay(inner: any): ParsedFlight[] {
       const lastSeg = segs[segs.length - 1];
       const flightCode = segs.map((s: any) => `TP${s.flightNumber}`).join(', ');
       const durationMin: number = flight.duration ?? 0;
+      const availableSeats: number | null = group.seatOutBound ?? null;
+
+      const flightRef = `uid=${uid}`;
+      if (!firstSeg.departureAirport) issues.push(`aeroporto de partida ausente (${flightRef})`);
+      if (!lastSeg.arrivalAirport) issues.push(`aeroporto de chegada ausente (${flightRef})`);
+      if (availableSeats == null) issues.push(`availableSeats ausente (${flightRef})`);
+      if (!flight.duration) issues.push(`duration ausente (${flightRef})`);
 
       const legs: FlightLeg[] | undefined =
         segs.length > 1
@@ -70,7 +88,7 @@ function parseOneWay(inner: any): ParsedFlight[] {
         uid,
         airline: 'TAP',
         cabin,
-        availableSeats: group.seatOutBound ?? 0,
+        availableSeats,
         stops: flight.numberOfStops ?? 0,
         departure: {
           flightCode,
@@ -95,95 +113,7 @@ function parseOneWay(inner: any): ParsedFlight[] {
     }
   }
 
-  return flights;
-}
-
-/** Busca return: usa data.offerMatrix.listTab (formato antigo) */
-function parseReturn(inner: any): ParsedFlight[] {
-  const listOutbound: any[] = inner.listOutbound ?? [];
-  const listInbound: any[]  = inner.listInbound  ?? [];
-  const { listTab, currency } = inner.offerMatrix;
-
-  const outMap = new Map<number, any>(listOutbound.map((f: any) => [f.idFlight, f]));
-  const inMap  = new Map<number, any>(listInbound.map((f: any)  => [f.idFlight, f]));
-
-  const seen = new Set<string>();
-  const flights: ParsedFlight[] = [];
-
-  for (const offer of listTab) {
-    if (offer.available !== '1' || !offer.offerBean) continue;
-
-    const bean = offer.offerBean;
-    const totalMiles: number = bean.totalPoints?.price ?? 0;
-    if (totalMiles === 0) continue;
-
-    for (const group of (bean.groupFlights ?? [])) {
-      const outFlight = outMap.get(group.idOutBound);
-      if (!outFlight) continue;
-
-      const outSegs: any[] = outFlight.listSegment ?? [];
-      if (!outSegs.length) continue;
-
-      const uid = `TAP-R-${offer.date}-${offer.returnDate ?? ''}-${bean.idOffer}-${group.idOutBound}-${group.idInBound}`;
-      if (seen.has(uid)) continue;
-      seen.add(uid);
-
-      const firstSeg = outSegs[0];
-      const lastSeg  = outSegs[outSegs.length - 1];
-      const outCabin = CABIN_MAP[bean.outCabin] ?? bean.outCabin ?? 'economy';
-      const flightCode = outSegs.map((s: any) => `TP${s.flightNumber}`).join(', ');
-      const durationMin: number = outFlight.duration ?? 0;
-
-      const outLegs: FlightLeg[] = outSegs.map((s: any) => ({
-        flightCode: `TP${s.flightNumber}`,
-        cabin: outCabin,
-        airline: 'TAP',
-        aircraft: s.equipment,
-        departure: { date: s.departureDate, airport: s.departureAirport },
-        arrival:   { date: s.arrivalDate,   airport: s.arrivalAirport   },
-      }));
-
-      const inFlight = inMap.get(group.idInBound);
-      const inCabin  = CABIN_MAP[bean.inCabin] ?? bean.inCabin ?? 'economy';
-      const inLegs: FlightLeg[] = (inFlight?.listSegment ?? []).map((s: any) => ({
-        flightCode: `TP${s.flightNumber}`,
-        cabin: inCabin,
-        airline: 'TAP',
-        aircraft: s.equipment,
-        departure: { date: s.departureDate, airport: s.departureAirport },
-        arrival:   { date: s.arrivalDate,   airport: s.arrivalAirport   },
-      }));
-
-      flights.push({
-        uid,
-        airline: 'TAP',
-        cabin: outCabin,
-        availableSeats: 0,
-        stops: outFlight.numberOfStops ?? 0,
-        departure: {
-          flightCode,
-          date:    firstSeg.departureDate,
-          airport: firstSeg.departureAirport,
-          name:    firstSeg.departureAirport,
-        },
-        arrival: {
-          date:    lastSeg.arrivalDate,
-          airport: lastSeg.arrivalAirport,
-          name:    lastSeg.arrivalAirport,
-        },
-        duration: {
-          hours:   Math.floor(durationMin / 60),
-          minutes: durationMin % 60,
-        },
-        miles:    totalMiles,
-        price:    bean.totalPrice?.tax ?? undefined,
-        currency: currency ?? 'BRL',
-        legs:     [...outLegs, ...inLegs],
-      });
-    }
-  }
-
-  return flights;
+  return { flights, issues };
 }
 
 export function parseTapResponse(rawData: any): ParseResult {
@@ -193,19 +123,17 @@ export function parseTapResponse(rawData: any): ParseResult {
 
   const inner = findInner(rawData);
   if (!inner) {
-    return { status: 'PARSE_ERROR', reason: 'listOutbound/offerMatrix.listTab/offers.listOffers não encontrados' };
+    return { status: 'PARSE_ERROR', reason: 'listOutbound/offers.listOffers não encontrados' };
   }
 
   try {
-    let flights: ParsedFlight[] = [];
-
-    if (Array.isArray(inner.offers?.listOffers) && inner.offers.listOffers.length > 0) {
-      flights = parseOneWay(inner);
-    } else if (inner.offerMatrix?.listTab?.length) {
-      flights = parseReturn(inner);
-    }
+    const { flights, issues } = parseOneWay(inner);
 
     if (flights.length === 0) return { status: 'NO_AVAILABILITY' };
+
+    if (issues.length > 0) {
+      return { status: 'PARSE_MISSING', reason: issues.join('; '), flights };
+    }
 
     return { status: 'OK', flights };
   } catch (e: any) {
