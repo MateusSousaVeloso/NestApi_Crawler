@@ -79,14 +79,10 @@ export class FlightHistoryService {
       flightCode = f.legs.map((leg: any) => leg.flightCode).filter(Boolean).join(', ');
     }
 
-    const cabinLetter = (f.cabin || 'Y').charAt(0).toUpperCase();
-    const cabinClass = f.availableSeats == null ? null : `${cabinLetter}${f.availableSeats}`;
-
     return {
       flightCode,
       airline: f.airline || null,
       cabin: f.cabin || 'ECONOMIC',
-      cabinClass,
       availableSeats: f.availableSeats || 0,
       stops: f.stops || 0,
       departureTime: depTime,
@@ -181,7 +177,6 @@ export class FlightHistoryService {
       flightCode: d.flightCode ?? null,
       airline: d.airline ?? null,
       cabin: d.cabin ?? null,
-      cabinClass: d.cabinClass ?? null,
       availableSeats: d.availableSeats ?? 0,
       stops: d.stops ?? 0,
       departureTime: d.departureTime ?? null,
@@ -276,7 +271,6 @@ export class FlightHistoryService {
                 flightCode: d.flightCode,
                 airline: d.airline,
                 cabin: d.cabin,
-                cabinClass: d.cabinClass,
                 availableSeats: d.availableSeats,
                 stops: d.stops,
                 departureTime: d.departureTime,
