@@ -19,7 +19,7 @@
               "arrivalDateTime": "2026-09-17 12:45",
               "departure": { "airport": { "code": "MAD" }, "city": { "description": "Madrid" } },
               "arrival": { "airport": { "code": "BCN" }, "city": { "description": "Barcelona" } },
-              "offers": [{ "offerId": "AT999-sem-preco" }]
+              "offers": [{ "offerId": "AT999-sem-cabin-e-seats", "totalPrice": { "fare": 50000, "currency": "AVIOS" } }]
             }
           ]
         }

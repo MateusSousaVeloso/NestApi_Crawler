@@ -7,6 +7,8 @@ const invalid = require('./__fixtures__/iberia/invalid.json');
 const multiOffer = require('./__fixtures__/iberia/multi-offer.json');
 const mixedCabinConnection = require('./__fixtures__/iberia/mixed-cabin-connection.json');
 const missingFields = require('./__fixtures__/iberia/missing-fields.json');
+const noMiles = require('./__fixtures__/iberia/no-miles.json');
+const premiumTourist = require('./__fixtures__/iberia/premium-tourist.json');
 
 describeParserContract('Iberia', parseIberiaResponse, {
   valid,
@@ -48,5 +50,19 @@ describe('parseIberiaResponse — específico da Iberia', () => {
     expect(flight.legs?.[1].cabin).toBe('BUSINESS');
     // ECONOMIC é o menor tier entre os dois legs, então o voo (nível topo) usa esse.
     expect(flight.cabin).toBe('ECONOMIC');
+  });
+
+  it('offer sem totalPrice.fare (sem preço em milhas) não gera voo — NO_AVAILABILITY se for a única', () => {
+    // Mesma resposta real GRU-CMN-BCN via Royal Air Maroc, sem totalPrice em
+    // nenhum segmento — antes isso virava PARSE_MISSING, agora é filtrado
+    // igual a TAP faz (app é só milhas, sem oferta em milhas não é resultado).
+    expect(parseIberiaResponse(noMiles)).toEqual({ status: 'NO_AVAILABILITY' });
+  });
+
+  it('mapeia PREMIUM_TOURIST para PREMIUM_ECONOMIC (nome que a própria Iberia usa pra Economy Premium)', () => {
+    const result = parseIberiaResponse(premiumTourist);
+    expect(result.status).toBe('OK');
+    if (result.status !== 'OK') return;
+    expect(result.flights[0].cabin).toBe('PREMIUM_ECONOMIC');
   });
 });

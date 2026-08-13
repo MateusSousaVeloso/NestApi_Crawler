@@ -10,7 +10,8 @@
           "departureDate": "2026-09-10T10:00:00",
           "departureAirport": "LIS",
           "arrivalDate": "2026-09-10T18:00:00",
-          "arrivalAirport": "GRU"
+          "arrivalAirport": "GRU",
+          "equipment": "339"
         }
       ]
     }
@@ -21,7 +22,7 @@
       {
         "idOffer": 10,
         "totalPoints": { "price": 40000 },
-        "totalPrice": { "tax": 90 },
+        "totalPrice": { "tax": 68.61, "obFee": 129.09, "ccFee": 0 },
         "outCabin": "C",
         "groupFlights": [{ "idOutBound": 1, "seatOutBound": 3 }]
       }

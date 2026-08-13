@@ -1,0 +1,39 @@
+{
+  "listOutbound": [
+    {
+      "idFlight": 1,
+      "numberOfStops": 1,
+      "duration": 1090,
+      "listSegment": [
+        {
+          "flightNumber": "94",
+          "departureDate": "2026-09-22T20:55:00.000Z",
+          "departureAirport": "GRU",
+          "arrivalDate": "2026-09-23T11:05:00.000Z",
+          "arrivalAirport": "OPO",
+          "equipment": "339"
+        },
+        {
+          "flightNumber": "1931",
+          "departureDate": "2026-09-23T18:00:00.000Z",
+          "departureAirport": "OPO",
+          "arrivalDate": "2026-09-23T19:05:00.000Z",
+          "arrivalAirport": "LIS",
+          "equipment": "32Q"
+        }
+      ]
+    }
+  ],
+  "offers": {
+    "currency": "BRL",
+    "listOffers": [
+      {
+        "idOffer": 1,
+        "totalPoints": { "price": 49000 },
+        "totalPrice": { "tax": 68.61, "obFee": 129.09, "ccFee": 0 },
+        "outCabin": "Y",
+        "groupFlights": [{ "idOutBound": 1, "seatOutBound": 9 }]
+      }
+    ]
+  }
+}
