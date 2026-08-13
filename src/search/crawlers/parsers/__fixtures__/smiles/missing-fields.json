@@ -1,0 +1,19 @@
+{
+  "requestedFlightSegmentList": [
+    {
+      "flightList": [
+        {
+          "uid": "smiles-missing-1",
+          "airline": { "code": "G3", "name": "Gol" },
+          "cabin": null,
+          "stops": 0,
+          "departure": { "date": "2026-09-10T10:00:00", "airport": { "code": "GRU", "name": "Sao Paulo" } },
+          "arrival": { "date": "2026-09-10T12:00:00", "airport": { "code": "REC", "name": "Recife" } },
+          "duration": { "hours": 2, "minutes": 0 },
+          "legList": [{ "operationAirline": { "code": "G3" }, "flightNumber": "1234" }],
+          "fareList": [{ "miles": 12000 }]
+        }
+      ]
+    }
+  ]
+}

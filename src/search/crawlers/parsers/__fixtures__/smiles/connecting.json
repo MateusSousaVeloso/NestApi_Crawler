@@ -1,0 +1,37 @@
+{
+  "requestedFlightSegmentList": [
+    {
+      "flightList": [
+        {
+          "uid": "smiles-conn-1",
+          "airline": { "code": "G3", "name": "Gol" },
+          "cabin": "ECONOMIC",
+          "availableSeats": 9,
+          "stops": 1,
+          "departure": { "date": "2026-09-10T10:00:00", "airport": { "code": "GRU", "name": "Sao Paulo" } },
+          "arrival": { "date": "2026-09-10T20:00:00", "airport": { "code": "MIA", "name": "Miami" } },
+          "duration": { "hours": 10, "minutes": 0 },
+          "legList": [
+            {
+              "operationAirline": { "code": "G3", "name": "Gol" },
+              "flightNumber": "1111",
+              "cabin": "ECONOMIC",
+              "equipment": "737",
+              "departure": { "date": "2026-09-10T10:00:00", "airport": { "code": "GRU" } },
+              "arrival": { "date": "2026-09-10T13:00:00", "airport": { "code": "BEL" } }
+            },
+            {
+              "operationAirline": { "code": "G3", "name": "Gol" },
+              "flightNumber": "2222",
+              "cabin": "ECONOMIC",
+              "equipment": "319",
+              "departure": { "date": "2026-09-10T14:00:00", "airport": { "code": "BEL" } },
+              "arrival": { "date": "2026-09-10T20:00:00", "airport": { "code": "MIA" } }
+            }
+          ],
+          "fareList": [{ "miles": 111000 }]
+        }
+      ]
+    }
+  ]
+}
