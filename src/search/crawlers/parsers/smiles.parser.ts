@@ -120,7 +120,7 @@ export function parseSmilesResponse(data: any): ParseResult {
   if (flights.length === 0) return { status: 'NO_AVAILABILITY' };
 
   if (missingFieldIssues.length > 0) {
-    return { status: 'PARSE_MISSING', reason: missingFieldIssues.join('; ') };
+    return { status: 'PARSE_MISSING', reason: missingFieldIssues.join('; '), flights };
   }
 
   return { status: 'OK', flights };

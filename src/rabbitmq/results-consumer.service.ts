@@ -104,20 +104,16 @@ export class ResultsConsumerService implements OnModuleInit {
 
       const parsed = parse(rawData);
 
-      if (parsed.status === 'PARSE_ERROR' || parsed.status === 'PARSE_MISSING') {
+      if (parsed.status === 'PARSE_ERROR') {
         // errorMessage guarda o motivo técnico real — o front nunca exibe
         // esse campo (decide o que mostrar só pelo `status`), então não há
         // vazamento; fica disponível pra quem for investigar via banco/API.
         const shape = JSON.stringify(Object.keys(rawData ?? {}));
         this.logger.error(
-          `Parse ${parsed.status} — provider=${providerLabel} date=${date} userSearchId=${userSearchId} ` +
+          `Parse PARSE_ERROR — provider=${providerLabel} date=${date} userSearchId=${userSearchId} ` +
           `reason=${parsed.reason} shape=${shape}`,
         );
-        entries.push({
-          date,
-          status: parsed.status === 'PARSE_ERROR' ? 'parse_error' : 'parse_missing',
-          errorMessage: `${parsed.reason} (shape: ${shape})`,
-        });
+        entries.push({ date, status: 'parse_error', errorMessage: `${parsed.reason} (shape: ${shape})` });
         continue;
       }
 
@@ -126,7 +122,16 @@ export class ResultsConsumerService implements OnModuleInit {
         continue;
       }
 
-      // parsed.status === 'OK'
+      // PARSE_MISSING é tratado igual OK a partir daqui — os voos que deram
+      // pra montar são persistidos normalmente, só logamos o motivo técnico
+      // pra investigação (nunca descarta resultado válido por causa de
+      // campo faltando em OUTRO voo da mesma resposta).
+      if (parsed.status === 'PARSE_MISSING') {
+        this.logger.warn(
+          `Parse PARSE_MISSING — provider=${providerLabel} date=${date} userSearchId=${userSearchId} reason=${parsed.reason}`,
+        );
+      }
+
       try {
         const saved = await this.flightHistory.saveSearchResults(
           origin,
