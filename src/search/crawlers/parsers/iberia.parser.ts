@@ -63,12 +63,9 @@ export function parseIberiaResponse(data: any): ParseResult {
           if (offer.remainingSeats == null) missingFieldIssues.push(`availableSeats ausente (${flightRef})`);
           if (offer.totalPrice?.fare == null) missingFieldIssues.push(`miles ausente (${flightRef})`);
 
-          const legs: FlightLeg[] = segs.map((s: any) => ({
+          const legs: FlightLeg[] = segs.map((s: any, idx: number) => ({
             flightCode: `${s.flight?.marketingCarrier?.code ?? ''}${s.flight?.marketingFlightNumber ?? ''}`,
-            // cada segmento pode ter sua própria offer/cabine (voo com
-            // cabine mista) — usa a do próprio trecho, com fallback pra
-            // cabine da offer selecionada só se o segmento não tiver a sua.
-            cabin: normalizeCabin(s.offers?.[0]?.bookingClass) || cabin,
+            cabin: idx === 0 ? cabin : normalizeCabin(s.offers?.[0]?.bookingClass) || cabin,
             airline: s.flight?.marketingCarrier?.name,
             aircraft: s.flight?.aircraft?.description ?? '',
             departure: {
