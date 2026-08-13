@@ -40,10 +40,12 @@ export function describeParserContract(parserName: string, parseFn: (data: any) 
     });
 
     if (fixtures.missingFields) {
-      it('retorna PARSE_MISSING quando campo(s) essencial(is) vêm ausentes de um voo', () => {
+      it('PARSE_MISSING ainda carrega os voos (é tratado como OK + log, nunca descarta resultado)', () => {
         const result = parseFn(fixtures.missingFields);
         expect(result.status).toBe('PARSE_MISSING');
-        if (result.status === 'PARSE_MISSING') expect(result.reason).toBeTruthy();
+        if (result.status !== 'PARSE_MISSING') return;
+        expect(result.reason).toBeTruthy();
+        expect(result.flights.length).toBeGreaterThan(0);
       });
     }
 
