@@ -3,9 +3,15 @@ import { ParseResult } from './parse-result';
 
 const CABIN_TIERS: Record<string, number> = { ECONOMIC: 0, PREMIUM_ECONOMIC: 1, BUSINESS: 2, FIRST: 3 };
 
+const IBERIA_CABIN_MAP: Record<string, string> = {
+  ECONOMY: 'ECONOMIC',
+  PREMIUM_TOURIST: 'PREMIUM_ECONOMIC',
+  BUSINESS: 'BUSINESS',
+};
+
 function normalizeCabin(raw: string | undefined): string {
-  if (raw === 'ECONOMY') return 'ECONOMIC';
-  return raw || 'ECONOMIC';
+  if (!raw) return 'ECONOMIC';
+  return IBERIA_CABIN_MAP[raw] || raw;
 }
 
 // A Iberia permite cabine mista numa mesma conexão (ex: ECONOMY no 1º trecho,
