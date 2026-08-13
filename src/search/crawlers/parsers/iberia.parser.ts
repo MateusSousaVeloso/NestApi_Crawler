@@ -53,21 +53,23 @@ export function parseIberiaResponse(data: any): ParseResult {
           .join(', ');
 
         for (const offer of offers) {
+          // Sem preço em milhas (AVIOS) pra essa offer — filtro intencional,
+          // o app é só milhas. Não é PARSE_MISSING: se todas as offers da
+          // data caírem aqui, ela vira NO_AVAILABILITY corretamente (mesmo
+          // padrão já usado na TAP).
+          const miles: number | undefined = offer.totalPrice?.fare ?? undefined;
+          if (miles == null) continue;
+
           const uid = offer.offerId || `IB-${slice.sliceId}`;
           if (seen.has(uid)) continue;
           seen.add(uid);
 
           const cabin = normalizeCabin(offer.bookingClass);
           const availableSeats: number | null = offer.remainingSeats ?? null;
-          // totalPrice.fare já é o valor em pontos (AVIOS) — tratamos como
-          // milhas normais por ora; a Iberia não manda preço em dinheiro nessa 
-          // busca (payWithAvios: true), então não tem o que preencher.
-          const miles: number | undefined = offer.totalPrice?.fare ?? undefined;
 
           const flightRef = `uid=${uid}`;
           if (!offer.bookingClass) missingFieldIssues.push(`cabin ausente (${flightRef})`);
           if (offer.remainingSeats == null) missingFieldIssues.push(`availableSeats ausente (${flightRef})`);
-          if (offer.totalPrice?.fare == null) missingFieldIssues.push(`miles ausente (${flightRef})`);
 
           const legs: FlightLeg[] = segs.map((s: any, idx: number) => ({
             flightCode: `${s.flight?.marketingCarrier?.code ?? ''}${s.flight?.marketingFlightNumber ?? ''}`,
