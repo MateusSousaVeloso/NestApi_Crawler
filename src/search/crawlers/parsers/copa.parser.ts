@@ -19,6 +19,7 @@ interface CopaFlight {
   operatingCarrier?: CopaCarrier | null;
   arrival?: CopaEndpoint;
   departure?: CopaEndpoint;
+  aircraftName?: string;
 }
 
 interface CopaOffer {
@@ -47,9 +48,12 @@ function combineDateTime(endpoint?: CopaEndpoint): string {
   return `${endpoint.flightDate}T${endpoint.flightTime || '00:00'}:00`;
 }
 
-function resolveCabin(fareFamilyCode?: string): string {
-  if (!fareFamilyCode) return 'ECONOMIC';
-  return fareFamilyCode.startsWith('B') ? 'BUSINESS' : 'ECONOMIC';
+// Não tem campo de cabine explícito — só o nome legível da fare family
+// ("Executiva Standard", "Econômica Saver").
+function resolveCabin(fareFamilyName?: string): string {
+  const name = (fareFamilyName || '').toUpperCase();
+  if (name.includes('EXECUTIV') || name.includes('BUSINESS')) return 'BUSINESS';
+  return 'ECONOMIC';
 }
 
 function buildFlightCode(flights: CopaFlight[]): string {
@@ -64,12 +68,13 @@ function resolveAirline(flights: CopaFlight[]): string {
   return names.join(' / ') || '';
 }
 
-function buildLegs(flights: CopaFlight[]): FlightLeg[] | undefined {
+function buildLegs(flights: CopaFlight[], cabin: string): FlightLeg[] | undefined {
   if (flights.length <= 1) return undefined;
   return flights.map((f) => ({
     flightCode: `${f.marketingCarrier?.airlineCode || ''}${f.marketingCarrier?.flightNumber || ''}`,
-    cabin: '',
+    cabin,
     airline: f.operatingCarrier?.airlineName || f.marketingCarrier?.airlineName,
+    aircraft: f.aircraftName,
     departure: {
       date: combineDateTime(f.departure),
       airport: f.departure?.airportCode || '',
@@ -88,6 +93,7 @@ export function parseCopaResponse(data: any): ParseResult {
 
   const currency: string = data.currency?.code || 'USD';
   const flightsList: ParsedFlight[] = [];
+  const missingFieldIssues: string[] = [];
 
   try {
     for (const solution of data.solutions as CopaSolution[]) {
@@ -95,16 +101,27 @@ export function parseCopaResponse(data: any): ParseResult {
       if (!flights.length) continue;
 
       const airline = resolveAirline(flights);
-      const legs = buildLegs(flights);
       const firstFlight = flights[0];
       const lastFlight = flights[flights.length - 1];
 
       for (const offer of solution.offers || []) {
+        const cabin = resolveCabin(offer.fareFamily?.name);
+        const legs = buildLegs(flights, cabin);
+
+        const flightRef = `uid=${offer.id}`;
+        if (!firstFlight.departure?.airportCode) missingFieldIssues.push(`aeroporto de partida ausente (${flightRef})`);
+        if (!lastFlight.arrival?.airportCode) missingFieldIssues.push(`aeroporto de chegada ausente (${flightRef})`);
+        if (!solution.journeyTime) missingFieldIssues.push(`duration ausente (${flightRef})`);
+        if (offer.pricePerAdult?.miles == null) missingFieldIssues.push(`miles ausente (${flightRef})`);
+
         const flight: ParsedFlight = {
           uid: offer.id,
           airline,
-          cabin: resolveCabin(offer.fareFamily?.code),
-          availableSeats: 0,
+          cabin,
+          // Não existe campo de assentos disponíveis em lugar nenhum da
+          // resposta da Copa 
+          // seta null sempre, em vez de inventar 0 (pareceria esgotado).
+          availableSeats: null,
           stops: solution.numberOfLayovers ?? 0,
           departure: {
             flightCode: buildFlightCode(flights) || undefined,
@@ -133,6 +150,10 @@ export function parseCopaResponse(data: any): ParseResult {
   }
 
   if (flightsList.length === 0) return { status: 'NO_AVAILABILITY' };
+
+  if (missingFieldIssues.length > 0) {
+    return { status: 'PARSE_MISSING', reason: missingFieldIssues.join('; '), flights: flightsList };
+  }
 
   return { status: 'OK', flights: flightsList };
 }
