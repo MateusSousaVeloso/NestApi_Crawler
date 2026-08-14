@@ -197,8 +197,8 @@ model FlightSearchDetail {
   flightCode       String?            @db.VarChar(150)
   airline          String?            @db.VarChar(100)
   cabin            String             @db.VarChar(30)
-  cabinClass       String?            @db.VarChar(10)
-  availableSeats   Int                @default(0)
+  aircraft         String?            @db.VarChar(50)
+  availableSeats   Int?
   stops            Int                @default(0)
   departureTime    String             @db.VarChar(15)
   departureAirport String             @db.VarChar(10)
@@ -255,8 +255,8 @@ model FlightSearchDetailHistory {
   flightCode       String?                   @db.VarChar(150)
   airline          String?                   @db.VarChar(100)
   cabin            String                    @db.VarChar(30)
-  cabinClass       String?                   @db.VarChar(10)
-  availableSeats   Int                       @default(0)
+  aircraft         String?                   @db.VarChar(50)
+  availableSeats   Int?
   stops            Int                       @default(0)
   departureTime    String                    @db.VarChar(15)
   departureAirport String                    @db.VarChar(10)

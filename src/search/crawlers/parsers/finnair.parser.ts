@@ -3,7 +3,7 @@ import { ParseResult } from './parse-result';
 
 const CABIN_MAP: Record<string, string> = {
   ECONOMY: 'ECONOMIC',
-  PREMIUM_ECONOMY: 'PREMIUM',
+  PREMIUM_ECONOMY: 'PREMIUM_ECONOMIC',
   BUSINESS: 'BUSINESS',
   FIRST: 'FIRST',
 };
@@ -70,12 +70,13 @@ function buildFlightCode(outbound: FinnairOutbound): string {
 function buildLegs(
   outbound: FinnairOutbound,
   airlines: Record<string, { name?: string }>,
+  cabin: string,
 ): FlightLeg[] | undefined {
   const segments = flightSegments(outbound);
   if (segments.length <= 1) return undefined;
   return segments.map((seg) => ({
     flightCode: seg.flightNumber || '',
-    cabin: '',
+    cabin,
     airline: resolveSegmentAirline(seg, airlines),
     aircraft: seg.aircraftName,
     departure: {
@@ -99,6 +100,7 @@ export function parseFinnairResponse(data: any): ParseResult {
   const currency: string = data.currency || 'EUR';
 
   const flights: ParsedFlight[] = [];
+  const missingFieldIssues: string[] = [];
 
   try {
     for (const offer of (data.offers || []) as FinnairOffer[]) {
@@ -109,13 +111,21 @@ export function parseFinnairResponse(data: any): ParseResult {
       const price = Number(offer.outboundPrice ?? 0) || undefined;
       const cabinRaw = offer.outboundFareInformation?.[0]?.cabinClass || '';
       const cabin = CABIN_MAP[cabinRaw] || cabinRaw || 'ECONOMIC';
-      const availableSeats = outbound.quotas?.[offer.outboundFareFamily] ?? 0;
+      // quotas costuma vir null (não 0) quando a disponibilidade não é
+      // informada pra essa fare family — 0 significaria "esgotado de verdade".
+      const availableSeats: number | null = outbound.quotas?.[offer.outboundFareFamily] ?? null;
+
+      const flightRef = `uid=${offer.offerId}`;
+      if (!outbound.departure?.locationCode) missingFieldIssues.push(`aeroporto de partida ausente (${flightRef})`);
+      if (!outbound.arrival?.locationCode) missingFieldIssues.push(`aeroporto de chegada ausente (${flightRef})`);
+      if (availableSeats == null) missingFieldIssues.push(`availableSeats ausente (${flightRef})`);
+      if (!outbound.duration) missingFieldIssues.push(`duration ausente (${flightRef})`);
 
       const flight: ParsedFlight = {
         uid: offer.offerId,
         airline: resolveAirlineName(outbound, airlines),
         cabin,
-        availableSeats: availableSeats ?? 0,
+        availableSeats,
         stops: outbound.stops ?? 0,
         departure: {
           flightCode: buildFlightCode(outbound) || undefined,
@@ -137,7 +147,7 @@ export function parseFinnairResponse(data: any): ParseResult {
         currency,
       };
 
-      const legs = buildLegs(outbound, airlines);
+      const legs = buildLegs(outbound, airlines, cabin);
       if (legs) flight.legs = legs;
 
       flights.push(flight);
@@ -147,6 +157,10 @@ export function parseFinnairResponse(data: any): ParseResult {
   }
 
   if (flights.length === 0) return { status: 'NO_AVAILABILITY' };
+
+  if (missingFieldIssues.length > 0) {
+    return { status: 'PARSE_MISSING', reason: missingFieldIssues.join('; '), flights };
+  }
 
   return { status: 'OK', flights };
 }

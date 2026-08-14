@@ -176,7 +176,6 @@ export class UserSearchesService {
           flightCode: d.flightCode,
           airline: d.airline,
           cabin: d.cabin,
-          cabinClass: d.cabinClass,
           availableSeats: d.availableSeats,
           stops: d.stops,
           departureTime: d.departureTime,

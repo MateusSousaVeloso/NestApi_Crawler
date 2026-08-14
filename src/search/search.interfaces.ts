@@ -26,7 +26,7 @@ export interface ParsedFlight {
   uid: string;
   airline: string;
   cabin: string;
-  availableSeats: number;
+  availableSeats: number | null;
   stops: number;
   departure: {
     flightCode?: string;
