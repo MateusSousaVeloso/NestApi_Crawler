@@ -1,0 +1,65 @@
+{
+  "slices": [
+    {
+      "hash": "conn123",
+      "stops": 1,
+      "durationInMinutes": 329,
+      "carrierNames": ["American Airlines"],
+      "origin": { "code": "DFW", "name": "Dallas Fort Worth International" },
+      "destination": { "code": "JFK", "name": "New York John F Kennedy Intl" },
+      "departureDateTime": "2026-09-26T05:00:00.000-05:00",
+      "arrivalDateTime": "2026-09-26T11:29:00.000-04:00",
+      "segments": [
+        {
+          "flight": { "carrierCode": "AA", "carrierName": "American Airlines", "flightNumber": "1091" },
+          "departureDateTime": "2026-09-26T05:00:00.000-05:00",
+          "arrivalDateTime": "2026-09-26T08:39:00.000-04:00",
+          "origin": { "code": "DFW", "name": "Dallas Fort Worth International" },
+          "destination": { "code": "CLT", "name": "Charlotte Douglas International Airport" },
+          "legs": [
+            {
+              "aircraft": { "name": "Airbus A321 Passenger", "shortName": "Airbus A321" },
+              "productDetails": [
+                { "productType": "COACH", "cabinType": "COACH" },
+                { "productType": "FIRST", "cabinType": "FIRST" }
+              ]
+            }
+          ]
+        },
+        {
+          "flight": { "carrierCode": "AA", "carrierName": "American Airlines", "flightNumber": "822" },
+          "departureDateTime": "2026-09-26T09:35:00.000-04:00",
+          "arrivalDateTime": "2026-09-26T11:29:00.000-04:00",
+          "origin": { "code": "CLT", "name": "Charlotte Douglas International Airport" },
+          "destination": { "code": "JFK", "name": "New York John F Kennedy Intl" },
+          "legs": [
+            {
+              "aircraft": { "name": "Boeing 737-800 Passenger", "shortName": "Boeing 737-800" },
+              "productDetails": [
+                { "productType": "COACH", "cabinType": "COACH" }
+              ]
+            }
+          ]
+        }
+      ],
+      "pricingDetail": [
+        {
+          "productType": "COACH",
+          "productAvailable": true,
+          "seatsRemaining": 0,
+          "perPassengerAwardPoints": 8000,
+          "allPassengerDisplayTotal": { "amount": 29.04, "currency": "BRL" },
+          "solutionID": "sol-conn-1"
+        },
+        {
+          "productType": "FIRST",
+          "productAvailable": false,
+          "seatsRemaining": 0,
+          "perPassengerAwardPoints": 150000,
+          "allPassengerDisplayTotal": { "amount": 900, "currency": "BRL" },
+          "solutionID": "sol-conn-2"
+        }
+      ]
+    }
+  ]
+}

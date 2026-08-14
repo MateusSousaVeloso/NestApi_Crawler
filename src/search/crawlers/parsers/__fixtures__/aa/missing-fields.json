@@ -1,0 +1,33 @@
+{
+  "slices": [
+    {
+      "hash": "missing123",
+      "stops": 0,
+      "durationInMinutes": null,
+      "carrierNames": ["American Airlines"],
+      "origin": { "code": "", "name": "" },
+      "destination": { "code": "MIA", "name": "Miami" },
+      "departureDateTime": "2026-09-10T10:00:00",
+      "arrivalDateTime": "2026-09-10T20:00:00",
+      "segments": [
+        {
+          "flight": { "carrierCode": "AA", "carrierName": "American Airlines", "flightNumber": "930" },
+          "departureDateTime": "2026-09-10T10:00:00",
+          "arrivalDateTime": "2026-09-10T20:00:00",
+          "origin": { "code": "GRU", "name": "Sao Paulo" },
+          "destination": { "code": "MIA", "name": "Miami" }
+        }
+      ],
+      "pricingDetail": [
+        {
+          "productType": "COACH",
+          "productAvailable": true,
+          "seatsRemaining": 0,
+          "perPassengerAwardPoints": null,
+          "allPassengerDisplayTotal": { "amount": 40, "currency": "USD" },
+          "solutionID": "sol-missing-1"
+        }
+      ]
+    }
+  ]
+}
