@@ -1,0 +1,38 @@
+{
+  "listOutbound": [
+    {
+      "idFlight": 1,
+      "numberOfStops": 0,
+      "duration": 480,
+      "listSegment": [
+        {
+          "flightNumber": "1234",
+          "departureDate": "2026-09-10T10:00:00",
+          "departureAirport": "LIS",
+          "arrivalDate": "2026-09-10T18:00:00",
+          "arrivalAirport": "GRU",
+          "equipment": "339"
+        }
+      ]
+    }
+  ],
+  "offers": {
+    "currency": "EUR",
+    "listOffers": [
+      {
+        "idOffer": 10,
+        "totalPoints": { "price": 40000 },
+        "totalPrice": { "tax": 68.61, "obFee": 129.09, "ccFee": 0 },
+        "outCabin": "Y",
+        "groupFlights": [{ "idOutBound": 1, "seatOutBound": 9 }]
+      },
+      {
+        "idOffer": 11,
+        "totalPoints": { "price": 90000 },
+        "totalPrice": { "tax": 68.61, "obFee": 129.09, "ccFee": 0 },
+        "outCabin": "J",
+        "groupFlights": [{ "idOutBound": 1, "seatOutBound": 2 }]
+      }
+    ]
+  }
+}

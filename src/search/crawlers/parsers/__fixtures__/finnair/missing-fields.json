@@ -1,0 +1,34 @@
+{
+  "currency": "EUR",
+  "airlines": { "AY": { "name": "Finnair" } },
+  "outbounds": {
+    "out-1": {
+      "departure": { "dateTime": "2026-09-14T07:00:00+03:00", "locationCode": "HEL" },
+      "arrival": { "dateTime": "2026-09-14T07:30:00+03:00", "locationCode": "TLL" },
+      "duration": { "hours": 0, "minutes": 30 },
+      "stops": 0,
+      "itinerary": [
+        {
+          "type": "FLIGHT",
+          "flightNumber": "AY1011",
+          "operatingAirline": { "code": "AY", "name": "Finnair" },
+          "departure": { "dateTime": "2026-09-14T07:00:00+03:00", "locationCode": "HEL" },
+          "arrival": { "dateTime": "2026-09-14T07:30:00+03:00", "locationCode": "TLL" }
+        }
+      ],
+      "operatingAirlineCodes": ["AY"],
+      "uniqueAirlineNames": ["Finnair"],
+      "quotas": { "EFPA11": null }
+    }
+  },
+  "offers": [
+    {
+      "offerId": "offer-sem-seats",
+      "outboundId": "out-1",
+      "outboundFareFamily": "EFPA11",
+      "outboundFareInformation": [{ "cabinClass": "ECONOMY" }],
+      "outboundPointsPrice": "6500",
+      "outboundPrice": "30.45"
+    }
+  ]
+}

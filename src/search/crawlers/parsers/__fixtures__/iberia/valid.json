@@ -17,7 +17,7 @@
               "arrivalDateTime": "2026-09-10T20:00:00",
               "departure": { "airport": { "code": "MAD" }, "city": { "description": "Madrid" } },
               "arrival": { "airport": { "code": "GRU" }, "city": { "description": "Sao Paulo" } },
-              "offers": [{ "bookingClass": "J", "remainingSeats": 3, "totalPrice": { "fare": 45000, "currency": "AVIOS" } }]
+              "offers": [{ "offerId": "IB-6830-J", "bookingClass": "J", "remainingSeats": 3, "totalPrice": { "fare": 45000, "currency": "AVIOS" } }]
             }
           ]
         }

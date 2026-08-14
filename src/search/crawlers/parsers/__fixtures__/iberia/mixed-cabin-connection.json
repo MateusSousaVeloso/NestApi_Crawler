@@ -1,0 +1,54 @@
+{
+  "originDestinations": [
+    {
+      "slices": [
+        {
+          "sliceId": "1",
+          "duration": 820,
+          "stopsNumber": 1,
+          "departureDateTime": "2026-08-21 00:30",
+          "arrivalDateTime": "2026-08-21 19:10",
+          "segments": [
+            {
+              "flight": {
+                "marketingCarrier": { "code": "AT", "name": "Royal Air Maroc" },
+                "marketingFlightNumber": "214",
+                "aircraft": { "description": "Boeing 787-9" }
+              },
+              "departureDateTime": "2026-08-21 00:30",
+              "arrivalDateTime": "2026-08-21 13:25",
+              "departure": { "airport": { "code": "GRU" }, "city": { "description": "Sao Paulo" } },
+              "arrival": { "airport": { "code": "CMN" }, "city": { "description": "Casablanca" } },
+              "offers": [
+                {
+                  "offerId": "AT021420260821E",
+                  "bookingClass": "ECONOMY",
+                  "remainingSeats": 4,
+                  "totalPrice": { "fare": 95000, "currency": "AVIOS" }
+                }
+              ]
+            },
+            {
+              "flight": {
+                "marketingCarrier": { "code": "AT", "name": "Royal Air Maroc" },
+                "marketingFlightNumber": "960",
+                "aircraft": { "description": "Boeing 737" }
+              },
+              "departureDateTime": "2026-08-21 16:05",
+              "arrivalDateTime": "2026-08-21 19:10",
+              "departure": { "airport": { "code": "CMN" }, "city": { "description": "Casablanca" } },
+              "arrival": { "airport": { "code": "BCN" }, "city": { "description": "Barcelona" } },
+              "offers": [
+                {
+                  "offerId": "AT096020260821Z",
+                  "bookingClass": "BUSINESS",
+                  "remainingSeats": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

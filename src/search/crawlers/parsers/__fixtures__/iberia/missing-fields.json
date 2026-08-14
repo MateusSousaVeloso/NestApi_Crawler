@@ -1,0 +1,29 @@
+{
+  "originDestinations": [
+    {
+      "slices": [
+        {
+          "sliceId": "99",
+          "duration": 80,
+          "stopsNumber": 0,
+          "departureDateTime": "2026-09-17 11:25",
+          "arrivalDateTime": "2026-09-17 12:45",
+          "segments": [
+            {
+              "flight": {
+                "marketingCarrier": { "code": "AT", "name": "Royal Air Maroc" },
+                "marketingFlightNumber": "999",
+                "aircraft": { "description": "Boeing 737" }
+              },
+              "departureDateTime": "2026-09-17 11:25",
+              "arrivalDateTime": "2026-09-17 12:45",
+              "departure": { "airport": { "code": "MAD" }, "city": { "description": "Madrid" } },
+              "arrival": { "airport": { "code": "BCN" }, "city": { "description": "Barcelona" } },
+              "offers": [{ "offerId": "AT999-sem-cabin-e-seats", "totalPrice": { "fare": 50000, "currency": "AVIOS" } }]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

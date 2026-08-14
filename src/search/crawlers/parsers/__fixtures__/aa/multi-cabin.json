@@ -1,0 +1,41 @@
+{
+  "slices": [
+    {
+      "hash": "multi123",
+      "stops": 0,
+      "durationInMinutes": 600,
+      "carrierNames": ["American Airlines"],
+      "origin": { "code": "GRU", "name": "Sao Paulo" },
+      "destination": { "code": "MIA", "name": "Miami" },
+      "departureDateTime": "2026-09-10T10:00:00",
+      "arrivalDateTime": "2026-09-10T20:00:00",
+      "segments": [
+        {
+          "flight": { "carrierCode": "AA", "carrierName": "American Airlines", "flightNumber": "930" },
+          "departureDateTime": "2026-09-10T10:00:00",
+          "arrivalDateTime": "2026-09-10T20:00:00",
+          "origin": { "code": "GRU", "name": "Sao Paulo" },
+          "destination": { "code": "MIA", "name": "Miami" }
+        }
+      ],
+      "pricingDetail": [
+        {
+          "productType": "COACH",
+          "productAvailable": true,
+          "seatsRemaining": 0,
+          "perPassengerAwardPoints": 20000,
+          "allPassengerDisplayTotal": { "amount": 40, "currency": "USD" },
+          "solutionID": "sol-eco-1"
+        },
+        {
+          "productType": "BUSINESS",
+          "productAvailable": true,
+          "seatsRemaining": 0,
+          "perPassengerAwardPoints": 60000,
+          "allPassengerDisplayTotal": { "amount": 120, "currency": "USD" },
+          "solutionID": "sol-biz-1"
+        }
+      ]
+    }
+  ]
+}

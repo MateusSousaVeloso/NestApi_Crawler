@@ -1,0 +1,67 @@
+{
+  "data": {
+    "trips": [
+      {
+        "journeys": [
+          {
+            "status": { "available": true },
+            "journeyKey": "journey-vcp-fll",
+            "identifier": {
+              "carrierCode": "AD",
+              "flightNumber": "1234",
+              "std": "2026-09-10T10:00:00",
+              "sta": "2026-09-10T20:00:00",
+              "duration": { "hours": 10, "minutes": 0 },
+              "departureStation": "VCP",
+              "arrivalStation": "FLL"
+            },
+            "segments": [
+              {
+                "identifier": {
+                  "carrierCode": "AD",
+                  "flightNumber": "1234",
+                  "operatedBy": "AD",
+                  "std": "2026-09-10T10:00:00",
+                  "sta": "2026-09-10T13:00:00",
+                  "departureStation": "VCP",
+                  "arrivalStation": "CNF"
+                },
+                "equipment": { "name": "Airbus A320", "suffix": "", "type": "320" },
+                "legs": [{ "legInfo": { "remainingSeats": 4 } }]
+              },
+              {
+                "identifier": {
+                  "carrierCode": "AD",
+                  "flightNumber": "5678",
+                  "operatedBy": "AD",
+                  "std": "2026-09-10T14:00:00",
+                  "sta": "2026-09-10T20:00:00",
+                  "departureStation": "CNF",
+                  "arrivalStation": "FLL"
+                },
+                "equipment": { "name": "Boeing 767-300", "suffix": "YU", "type": "767" },
+                "legs": [{ "legInfo": { "remainingSeats": 2 } }]
+              }
+            ],
+            "fares": [
+              {
+                "available": true,
+                "cabin": null,
+                "classOfService": "O",
+                "productClass": { "category": "Economy", "code": "ZK", "name": "Economy" },
+                "paxPoints": [{ "levels": [{ "points": { "discountedAmount": 95040 } }] }]
+              },
+              {
+                "available": true,
+                "cabin": null,
+                "classOfService": "I",
+                "productClass": { "category": "Business", "code": "ZE", "name": "Business" },
+                "paxPoints": [{ "levels": [{ "points": { "discountedAmount": 671220 } }] }]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
