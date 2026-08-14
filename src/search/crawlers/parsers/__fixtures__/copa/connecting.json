@@ -1,0 +1,32 @@
+{
+  "currency": { "code": "USD" },
+  "solutions": [
+    {
+      "numberOfLayovers": 1,
+      "journeyTime": "PT10H15M",
+      "flights": [
+        {
+          "marketingCarrier": { "airlineCode": "CM", "flightNumber": "486", "airlineName": "Copa Airlines" },
+          "operatingCarrier": { "airlineCode": "CM", "flightNumber": "486", "airlineName": "Copa Airlines" },
+          "departure": { "airportCode": "GRU", "airportName": "Sao Paulo", "flightDate": "2026-09-10", "flightTime": "07:00" },
+          "arrival": { "airportCode": "PTY", "airportName": "Panama City", "flightDate": "2026-09-10", "flightTime": "10:30" },
+          "aircraftName": "Boeing 737MAX 9"
+        },
+        {
+          "marketingCarrier": { "airlineCode": "CM", "flightNumber": "4450", "airlineName": "Copa Airlines" },
+          "operatingCarrier": { "airlineCode": "CM", "flightNumber": "4450", "airlineName": "Copa Airlines" },
+          "departure": { "airportCode": "PTY", "airportName": "Panama City", "flightDate": "2026-09-10", "flightTime": "12:00" },
+          "arrival": { "airportCode": "MIA", "airportName": "Miami", "flightDate": "2026-09-10", "flightTime": "17:15" },
+          "aircraftName": "Embraer 195 E2"
+        }
+      ],
+      "offers": [
+        {
+          "id": "offer-conn-1",
+          "pricePerAdult": { "miles": 30000, "taxes": 95 },
+          "fareFamily": { "code": "ESD", "name": "Econômica Standard" }
+        }
+      ]
+    }
+  ]
+}

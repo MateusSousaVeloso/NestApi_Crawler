@@ -1,0 +1,30 @@
+{
+  "currency": { "code": "USD" },
+  "solutions": [
+    {
+      "numberOfLayovers": 0,
+      "journeyTime": "PT8H30M",
+      "flights": [
+        {
+          "marketingCarrier": { "airlineCode": "CM", "flightNumber": "203", "airlineName": "Copa Airlines" },
+          "operatingCarrier": { "airlineCode": "CM", "flightNumber": "203", "airlineName": "Copa Airlines" },
+          "departure": { "airportCode": "PTY", "airportName": "Panama City", "flightDate": "2026-09-10", "flightTime": "10:00" },
+          "arrival": { "airportCode": "GRU", "airportName": "Sao Paulo", "flightDate": "2026-09-10", "flightTime": "18:30" },
+          "aircraftName": "Boeing 737-900"
+        }
+      ],
+      "offers": [
+        {
+          "id": "offer-eco-1",
+          "pricePerAdult": { "miles": 20000, "taxes": 80 },
+          "fareFamily": { "code": "ESV", "name": "Econômica Saver" }
+        },
+        {
+          "id": "offer-biz-1",
+          "pricePerAdult": { "miles": 100000, "taxes": 130 },
+          "fareFamily": { "code": "BSD", "name": "Executiva Standard" }
+        }
+      ]
+    }
+  ]
+}
