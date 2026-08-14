@@ -1,0 +1,47 @@
+{
+  "currency": "EUR",
+  "airlines": { "AY": { "name": "Finnair" }, "BA": { "name": "British Airways" } },
+  "outbounds": {
+    "out-conn": {
+      "departure": { "dateTime": "2026-09-26T16:00:00+03:00", "locationCode": "HEL" },
+      "arrival": { "dateTime": "2026-09-27T00:05:00+02:00", "locationCode": "ARN" },
+      "duration": { "hours": 9, "minutes": 5 },
+      "stops": 1,
+      "itinerary": [
+        {
+          "type": "FLIGHT",
+          "flightNumber": "AY1337",
+          "operatingAirline": { "code": "AY", "name": "Finnair" },
+          "aircraftName": "Airbus A350-900",
+          "departure": { "dateTime": "2026-09-26T16:00:00+03:00", "locationCode": "HEL" },
+          "arrival": { "dateTime": "2026-09-26T17:05:00+01:00", "locationCode": "LHR" }
+        },
+        {
+          "type": "LAYOVER",
+          "note": "HAS_LONG_TRANSFER"
+        },
+        {
+          "type": "FLIGHT",
+          "flightNumber": "BA778",
+          "operatingAirline": { "code": "BA", "name": "British Airways" },
+          "aircraftName": "Airbus A320NEO",
+          "departure": { "dateTime": "2026-09-26T20:40:00+01:00", "locationCode": "LHR" },
+          "arrival": { "dateTime": "2026-09-27T00:05:00+02:00", "locationCode": "ARN" }
+        }
+      ],
+      "operatingAirlineCodes": ["AY"],
+      "uniqueAirlineNames": ["Finnair"],
+      "quotas": { "EFPA11": 8 }
+    }
+  },
+  "offers": [
+    {
+      "offerId": "offer-conn-1",
+      "outboundId": "out-conn",
+      "outboundFareFamily": "EFPA11",
+      "outboundFareInformation": [{ "cabinClass": "ECONOMY" }],
+      "outboundPointsPrice": "26000",
+      "outboundPrice": "79.48"
+    }
+  ]
+}
