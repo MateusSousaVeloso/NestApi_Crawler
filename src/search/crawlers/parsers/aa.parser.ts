@@ -8,12 +8,23 @@ const CABIN_MAP: Record<string, string> = {
   FIRST: 'FIRST',
 };
 
+interface AALegProductDetail {
+  productType?: string;
+  cabinType?: string;
+}
+
+interface AASegmentLeg {
+  aircraft?: { name?: string; shortName?: string };
+  productDetails?: AALegProductDetail[];
+}
+
 interface AASegment {
   flight?: { carrierCode?: string; carrierName?: string; flightNumber?: string };
   departureDateTime?: string;
   arrivalDateTime?: string;
   origin?: { code?: string; name?: string };
   destination?: { code?: string; name?: string };
+  legs?: AASegmentLeg[];
 }
 
 interface AAPricingDetail {
@@ -46,21 +57,32 @@ function buildFlightCode(segments: AASegment[]): string {
     .join(', ');
 }
 
-function buildLegs(segments: AASegment[]): FlightLeg[] | undefined {
+function buildLegs(segments: AASegment[], cabinRaw: string, cabin: string): FlightLeg[] | undefined {
   if (segments.length <= 1) return undefined;
-  return segments.map((seg) => ({
-    flightCode: `${seg.flight?.carrierCode || ''}${seg.flight?.flightNumber || ''}`,
-    cabin: '',
-    airline: seg.flight?.carrierName,
-    departure: {
-      date: seg.departureDateTime || '',
-      airport: seg.origin?.code || '',
-    },
-    arrival: {
-      date: seg.arrivalDateTime || '',
-      airport: seg.destination?.code || '',
-    },
-  }));
+  return segments.map((seg) => {
+    const legInfo = seg.legs?.[0];
+    // Cada trecho pode ter cabines diferentes disponíveis (ex: COACH e FIRST
+    // no mesmo leg) — casa com o productType da fare escolhida pra esse voo;
+    // se esse trecho não tiver essa cabine específica, cai pra cabine geral.
+    const matchedProduct = legInfo?.productDetails?.find((pd) => pd.productType === cabinRaw);
+    const legCabinRaw = matchedProduct?.cabinType || matchedProduct?.productType;
+    const legCabin = legCabinRaw ? CABIN_MAP[legCabinRaw] || legCabinRaw : cabin;
+
+    return {
+      flightCode: `${seg.flight?.carrierCode || ''}${seg.flight?.flightNumber || ''}`,
+      cabin: legCabin,
+      airline: seg.flight?.carrierName,
+      aircraft: legInfo?.aircraft?.name || legInfo?.aircraft?.shortName,
+      departure: {
+        date: seg.departureDateTime || '',
+        airport: seg.origin?.code || '',
+      },
+      arrival: {
+        date: seg.arrivalDateTime || '',
+        airport: seg.destination?.code || '',
+      },
+    };
+  });
 }
 
 export function parseAAResponse(data: any): ParseResult {
@@ -69,12 +91,12 @@ export function parseAAResponse(data: any): ParseResult {
   }
 
   const flights: ParsedFlight[] = [];
+  const missingFieldIssues: string[] = [];
 
   try {
     for (const slice of data.slices as AASlice[]) {
       const segments = slice.segments || [];
       const airline = slice.carrierNames?.[0] || segments[0]?.flight?.carrierName || '';
-      const legs = buildLegs(segments);
 
       for (const pricing of slice.pricingDetail || []) {
         if (!pricing.productAvailable) continue;
@@ -82,12 +104,24 @@ export function parseAAResponse(data: any): ParseResult {
         const cabinRaw = pricing.productType || pricing.benefitKey || '';
         const cabin = CABIN_MAP[cabinRaw] || cabinRaw || 'ECONOMIC';
         const miles = Number(pricing.perPassengerAwardPoints ?? 0) || undefined;
+        const legs = buildLegs(segments, cabinRaw, cabin);
+
+        const uid = pricing.solutionID || `${slice.hash || ''}-${cabinRaw}`;
+        const flightRef = `uid=${uid}`;
+        if (!slice.origin?.code) missingFieldIssues.push(`aeroporto de partida ausente (${flightRef})`);
+        if (!slice.destination?.code) missingFieldIssues.push(`aeroporto de chegada ausente (${flightRef})`);
+        if (!slice.durationInMinutes) missingFieldIssues.push(`duration ausente (${flightRef})`);
+        if (miles == null) missingFieldIssues.push(`miles ausente (${flightRef})`);
 
         const flight: ParsedFlight = {
-          uid: pricing.solutionID || `${slice.hash || ''}-${cabinRaw}`,
+          uid,
           airline,
           cabin,
-          availableSeats: pricing.seatsRemaining ?? 0,
+          // A AA nunca preenche seatsRemaining de verdade nesse endpoint —
+          // confirmado que vem 0 tanto pra fares disponíveis quanto
+          // indisponíveis. Em vez de mostrar "0 assentos" (parece esgotado),
+          // fica null (desconhecido) sempre, pra não o bot deduzir errado.
+          availableSeats: null,
           stops: slice.stops ?? 0,
           departure: {
             flightCode: buildFlightCode(segments) || undefined,
@@ -119,6 +153,10 @@ export function parseAAResponse(data: any): ParseResult {
   }
 
   if (flights.length === 0) return { status: 'NO_AVAILABILITY' };
+
+  if (missingFieldIssues.length > 0) {
+    return { status: 'PARSE_MISSING', reason: missingFieldIssues.join('; '), flights };
+  }
 
   return { status: 'OK', flights };
 }
